@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusBKV | Ashinsa BKV</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; scroll-behavior: smooth; }
+        body { background-color: #070b14; color: #ffffff; overflow-x: hidden; }
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 15px 6%;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(7, 11, 20, 0.85); backdrop-filter: blur(12px);
+            z-index: 100; border-bottom: 1px solid rgba(0, 242, 254, 0.15);
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .brand img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #00f2fe; object-fit: cover; box-shadow: 0 0 10px rgba(0, 242, 254, 0.4); }
+        .brand span { font-size: 1.4rem; font-weight: 700; color: #ffffff; letter-spacing: 1px; }
+        .brand span b { color: #00f2fe; }
+
+        .nav-links { list-style: none; display: flex; align-items: center; gap: 25px; }
+        .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: #00f2fe; }
+
+        .login-nav-btn {
+            padding: 8px 20px; background: rgba(0, 242, 254, 0.15); border: 1px solid #00f2fe;
+            color: #00f2fe; border-radius: 20px; cursor: pointer; font-weight: 600; transition: 0.3s;
+        }
+        .login-nav-btn:hover { background: #00f2fe; color: #070b14; box-shadow: 0 0 15px rgba(0, 242, 254, 0.5); }
+
+        section { min-height: 100vh; padding: 110px 8% 60px; display: flex; flex-direction: column; justify-content: center; }
+        .hero { align-items: flex-start; }
+        .hero .welcome-text { font-size: 1.25rem; color: #94a3b8; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+        .hero .brand-hero {
+            font-size: 4.8rem; font-weight: 700; line-height: 1.1; margin-bottom: 12px;
+            background: linear-gradient(90deg, #ffffff, #00f2fe, #4facfe);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 22px rgba(0, 242, 254, 0.3));
+        }
+        .hero .sub-name { font-size: 1.75rem; font-weight: 600; color: #e2e8f0; margin-bottom: 22px; min-height: 44px; }
+        .hero .sub-name span#typed-name { color: #00f2fe; }
+        .cursor { display: inline-block; width: 3px; background-color: #00f2fe; animation: blink 0.8s infinite; margin-left: 2px; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        .role-badge {
+            display: inline-block; background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.3);
+            color: #00f2fe; padding: 6px 18px; border-radius: 25px; font-size: 0.9rem; font-weight: 500; margin-bottom: 22px;
+        }
+        .hero p { font-size: 1.05rem; color: #94a3b8; max-width: 600px; margin-bottom: 32px; line-height: 1.7; }
+
+        .btn {
+            display: inline-block; padding: 12px 30px; background: linear-gradient(90deg, #00f2fe, #4facfe);
+            color: #070b14; font-weight: 600; border-radius: 30px; text-decoration: none; border: none;
+            cursor: pointer; transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 242, 254, 0.4); }
+
+        .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 45px; color: #ffffff; }
+        .section-title span { color: #00f2fe; }
+
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .card {
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px; padding: 28px; backdrop-filter: blur(10px);
+            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+        .card:hover { transform: translateY(-8px); border-color: #00f2fe; box-shadow: 0 10px 30px rgba(0, 242, 254, 0.15); }
+        .card h3 { font-size: 1.4rem; margin-bottom: 12px; color: #00f2fe; }
+        .card p { color: #94a3b8; font-size: 0.95rem; margin-bottom: 22px; line-height: 1.6; }
+
+        .social-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; max-width: 900px; margin: 0 auto; width: 100%; }
+        .social-card { text-align: center; padding: 25px; text-decoration: none; color: white; }
+        .social-card h4 { font-size: 1.2rem; color: #00f2fe; margin-bottom: 8px; }
+        .social-card span { font-size: 0.85rem; color: #94a3b8; }
+
+        .split-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 35px; max-width: 1000px; margin: 0 auto; width: 100%; }
+        .form-group { margin-bottom: 18px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: #cbd5e1; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 12px 15px; background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px;
+            color: #ffffff; font-size: 0.95rem; outline: none; transition: 0.3s;
+        }
+        .form-group select option { background: #0d1322; color: #ffffff; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: #00f2fe; }
+
+        .email-pill {
+            display: inline-block; margin-bottom: 18px; padding: 8px 14px;
+            background: rgba(0, 242, 254, 0.08); border-radius: 8px;
+            font-size: 0.9rem; color: #00f2fe;
+        }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 200;
+        }
+        .modal-box {
+            background: #0d1322; border: 1px solid #00f2fe; padding: 35px;
+            border-radius: 20px; width: 90%; max-width: 400px; position: relative;
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.25);
+        }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; color: #94a3b8; cursor: pointer; }
+        .close-modal:hover { color: #00f2fe; }
+
+        footer {
+            text-align: center; padding: 25px; background: rgba(7, 11, 20, 0.9);
+            border-top: 1px solid rgba(255, 255, 255, 0.08); color: #64748b; font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero .brand-hero { font-size: 3.1rem; }
+            .hero .sub-name { font-size: 1.35rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#home" class="brand">
+            <img src="logo.png" alt="NexusBKV Logo">
+            <span>Nexus<b>BKV</b></span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#games">Games</a></li>
+            <li><a href="#social">Social Media</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#help">Help</a></li>
+            <li><button class="login-nav-btn" onclick="openLogin()">Login</button></li>
+        </ul>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="hero">
+        <div class="welcome-text">Welcome to</div>
+        <h1 class="brand-hero">NexusBKV</h1>
+        <h2 class="sub-name">I'm <span id="typed-name"></span><span class="cursor">&nbsp;</span></h2>
+        <div class="role-badge">CSNE Undergraduate • Tech Enthusiast • Game Developer</div>
+        <p>Welcome to my interactive digital hub. Exploring computer networks, writing clean code, and building creative browser games.</p>
+        <a href="#games" class="btn">Explore My Games</a>
+    </section>
+
+    <!-- Games Section (Auto-loaded from config.js) -->
+    <section id="games">
+        <h2 class="section-title">Featured <span>Games</span></h2>
+        <div class="games-grid" id="games-container"></div>
+    </section>
+
+    <!-- Social Media Section (Auto-loaded from config.js) -->
+    <section id="social">
+        <h2 class="section-title">Connect on <span>Social Media</span></h2>
+        <div class="social-grid" id="social-container"></div>
+    </section>
+
+    <!-- Contact & Help / Feedback Section -->
+    <section id="contact">
+        <h2 class="section-title">Contact & <span>Help Center</span></h2>
+        <div class="split-container">
+            
+            <div class="card">
+                <h3>📩 Direct Contact</h3>
+                <p>Want to collaborate on a project or discuss networking and game development? Drop a message!</p>
+                <div class="email-pill" id="display-email">📧 Loading email...</div>
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" id="contactName" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="contactMsg" rows="3" placeholder="Write your message..."></textarea>
+                </div>
+                <button class="btn" onclick="sendDirectEmail()">Send via Email App</button>
+            </div>
+
+            <div class="card" id="help">
+                <h3>🛠️ Help & Feedback</h3>
+                <p>Found a bug in a game or have an idea for a new feature? Let me know below!</p>
+                <div class="form-group">
+                    <label>Topic</label>
+                    <select>
+                        <option value="feedback">General Feedback</option>
+                        <option value="bug">Report a Game Bug</option>
+                        <option value="help">Need Help</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Your Feedback / Issue</label>
+                    <textarea rows="4" placeholder="Describe your feedback or issue here..."></textarea>
+                </div>
+                <button class="btn" onclick="submitFeedback()">Submit Feedback</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <span class="close-modal" onclick="closeLogin()">&times;</span>
+            <h2 style="margin-bottom: 10px; color: #00f2fe;">NexusBKV Login</h2>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px;">Sign in to sync your game scores across devices.</p>
+            <div class="form-group">
+                <label>Email or Username</label>
+                <input type="text" id="loginUser" placeholder="Enter username or email">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="••••••••">
+            </div>
+            <button class="btn" style="width: 100%; margin-top: 10px;" onclick="handleLogin()">Sign In</button>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 NexusBKV • Developed by Vihanga Ashinsa. All Rights Reserved.
+    </footer>
+
+    <!-- Load Configuration File -->
+    <script src="config.js"></script>
+
+    <script>
+        // Load Dynamic Content from config.js
+        function loadSiteConfig() {
+            if (typeof SITE_CONFIG === 'undefined') return;
+
+            // 1. Load Games
+            const gamesContainer = document.getElementById('games-container');
+            SITE_CONFIG.games.forEach(game => {
+                const isLive = game.status === 'live';
+                const card = document.createElement('div');
+                card.className = 'card';
+                if (!isLive) card.style.opacity = '0.65';
+                card.innerHTML = `
+                    <h3>${game.title}</h3>
+                    <p>${game.description}</p>
+                    ${isLive 
+                        ? `<a href="${game.link}" class="btn">Play Now</a>` 
+                        : `<button class="btn" style="background: #1e293b; color: #64748b; cursor: not-allowed;">Coming Soon</button>`
+                    }
+                `;
+                gamesContainer.appendChild(card);
+            });
+
+            // 2. Load Social Media Links
+            const socialContainer = document.getElementById('social-container');
+            const socials = [
+                { name: "GitHub", url: SITE_CONFIG.github, desc: "Check out my source code & repos" },
+                { name: "LinkedIn", url: SITE_CONFIG.linkedin, desc: "Connect with B. K. Vihanga Ashinsa" },
+                { name: "YouTube", url: SITE_CONFIG.youtube, desc: "Watch game demos & tech content" }
+            ];
+
+            socials.forEach(s => {
+                const hasLink = s.url && s.url.trim() !== "";
+                const a = document.createElement('a');
+                a.className = 'card social-card';
+                if (hasLink) {
+                    a.href = s.url;
+                    a.target = "_blank";
+                } else {
+                    a.href = "#social";
+                    a.style.opacity = "0.6";
+                    a.onclick = (e) => { e.preventDefault(); alert(s.name + " link coming soon!"); };
+                }
+                a.innerHTML = `
+                    <h4>${s.name}</h4>
+                    <span>${hasLink ? s.desc : "Link Coming Soon"}</span>
+                `;
+                socialContainer.appendChild(a);
+            });
+
+            // 3. Load Email
+            const emailEl = document.getElementById('display-email');
+            if (SITE_CONFIG.email) {
+                emailEl.textContent = "📧 " + SITE_CONFIG.email;
+            }
+        }
+
+        function sendDirectEmail() {
+            const name = document.getElementById('contactName').value;
+            const msg = document.getElementById('contactMsg').value;
+            const toEmail = (typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.email) ? SITE_CONFIG.email : "";
+            if (!toEmail) return alert("Email not configured yet!");
+            window.location.href = `mailto:${toEmail}?subject=Message from ${encodeURIComponent(name)} (NexusBKV)&body=${encodeURIComponent(msg)}`;
+        }
+
+        // Typing Animation
+        const nameText = "Ashinsa BKV";
+        const typedNameEl = document.getElementById("typed-name");
+        let charIndex = 0;
+
+        function typeEffect() {
+            if (charIndex < nameText.length) {
+                typedNameEl.textContent += nameText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeEffect, 120);
+            }
+        }
+
+        window.onload = () => {
+            loadSiteConfig();
+            typeEffect();
+        };
+
+        // Login Modal Controls
+        function openLogin() { document.getElementById("loginModal").style.display = "flex"; }
+        function closeLogin() { document.getElementById("loginModal").style.display = "none"; }
+        function handleLogin() {
+            const user = document.getElementById("loginUser").value;
+            if(user) {
+                alert("Welcome back, " + user + "! (Cloud database sync will be connected via Firebase next)");
+                closeLogin();
+            } else {
+                alert("Please enter your username/email.");
+            }
+        }
+        function submitFeedback() {
+            alert("Thank you for your feedback! It helps improve NexusBKV.");
+        }
+
+        // Interactive Particle Network Animation
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particlesArray;
+        let mouse = { x: null, y: null, radius: 140 };
+
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; init(); });
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size) {
+                this.x = x; this.y = y; this.directionX = directionX; this.directionY = directionY; this.size = size;
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = '#00f2fe'; ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+                this.x += this.directionX; this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 11000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2.2) + 1;
+                let x = Math.random() * (innerWidth - size * 2);
+                let y = Math.random() * (innerHeight - size * 2);
+                let directionX = (Math.random() * 1) - 0.5;
+                let directionY = (Math.random() * 1) - 0.5;
+                particlesArray.push(new Particle(x, y, directionX, directionY, size));
+            }
+        }
+
+        function connect() {
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) ** 2) + ((particlesArray[a].y - particlesArray[b].y) ** 2);
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        let opacityValue = 1 - (distance / 20000);
+                        ctx.strokeStyle = `rgba(0, 242, 254, ${opacityValue * 0.35})`;
+                        ctx.lineWidth = 1; ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y); ctx.stroke();
+                    }
+                }
+                if (mouse.x && mouse.y) {
+                    let mouseDist = ((particlesArray[a].x - mouse.x) ** 2) + ((particlesArray[a].y - mouse.y) ** 2);
+                    if (mouseDist < mouse.radius * mouse.radius) {
+                        ctx.strokeStyle = 'rgba(0, 242, 254, 0.6)';
+                        ctx.lineWidth = 1.2; ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) particlesArray[i].update();
+            connect();
+        }
+
+        init();
+        animate();
+    </script>
+</body>
+</html>

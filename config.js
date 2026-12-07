@@ -1,0 +1,23 @@
+const SITE_CONFIG = {
+    // 1. ඔයාගේ Contact & Social Media විස්තර මෙතන වෙනස් කරන්න
+    email: "bkvashinsa@gmail.com",
+    github: "https://github.com/bkvihanga",
+    linkedin: "", // පස්සේ හදපු දවසට ලින්ක් එක මෙතනට දාන්න
+    youtube: "",  // පස්සේ හදපු දවසට ලින්ක් එක මෙතනට දාන්න
+
+    // 2. අලුත් Games හදපු ගමන් මෙතනට එකතු කරන්න
+    games: [
+        {
+            title: "🚆 SL Subway",
+            description: "An exciting 3D endless runner railway game inspired by the Avissawella to Pettah railway line in Sri Lanka. Dodge trains and beat your high score!",
+            link: "games/sl-subway.html",
+            status: "live" // "live" හෝ "coming_soon"
+        },
+        {
+            title: "🚀 Next Creation",
+            description: "Another 3D browser game is currently in development at NexusBKV Labs. Stay tuned for the launch!",
+            link: "#",
+            status: "coming_soon"
+        }
+    ]
+};
