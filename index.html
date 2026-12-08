@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusBKV | Ashinsa BKV</title>
+    <title>NexusBKV | Vihanga Ashinsa</title>
     <link rel="icon" type="image/png" href="logo.png">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
@@ -324,18 +324,34 @@
             window.location.href = `mailto:${toEmail}?subject=Message from ${encodeURIComponent(name)} (NexusBKV)&body=${encodeURIComponent(msg)}`;
         }
 
-        // Typing Animation
-        const nameText = "Ashinsa BKV";
-        const typedNameEl = document.getElementById("typed-name");
-        let charIndex = 0;
+      // Typing Animation (Cycles between Vihanga Ashinsa & Ashinsa BKV)
+     const nameOptions = ["Vihanga Ashinsa", "Ashinsa BKV"];
+     const typedNameEl = document.getElementById("typed-name");
+     let wordIndex = 0;
+     let charIndex = 0;
+     let isDeleting = false;
 
-        function typeEffect() {
-            if (charIndex < nameText.length) {
-                typedNameEl.textContent += nameText.charAt(charIndex);
-                charIndex++;
-                setTimeout(typeEffect, 120);
-            }
-        }
+     function typeEffect() {
+         const currentWord = nameOptions[wordIndex];
+
+         if (!isDeleting) {
+             typedNameEl.textContent = currentWord.substring(0, charIndex + 1);
+             charIndex++;
+             if (charIndex === currentWord.length) {
+                 isDeleting = true;
+                 setTimeout(typeEffect, 2000); // සම්පූර්ණ නම තප්පර 2ක් පෙන්නලා තියනවා
+                 return;
+             }
+         } else {
+             typedNameEl.textContent = currentWord.substring(0, charIndex - 1);
+             charIndex--;
+             if (charIndex === 0) {
+                 isDeleting = false;
+                 wordIndex = (wordIndex + 1) % nameOptions.length;
+             }
+         }
+         setTimeout(typeEffect, isDeleting ? 60 : 120);
+     }
 
         window.onload = () => {
             loadSiteConfig();
