@@ -31,6 +31,7 @@
         .login-nav-btn {
             padding: 8px 20px; background: rgba(0, 242, 254, 0.15); border: 1px solid #00f2fe;
             color: #00f2fe; border-radius: 20px; cursor: pointer; font-weight: 600; transition: 0.3s;
+            max-width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .login-nav-btn:hover { background: #00f2fe; color: #070b14; box-shadow: 0 0 15px rgba(0, 242, 254, 0.5); }
 
@@ -60,6 +61,20 @@
             cursor: pointer; transition: transform 0.3s, box-shadow 0.3s;
         }
         .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 242, 254, 0.4); }
+
+        .btn-secondary {
+            display: inline-block; padding: 10px 18px; background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.22); color: #e2e8f0; font-weight: 500;
+            border-radius: 25px; cursor: pointer; transition: 0.3s; font-size: 0.9rem;
+        }
+        .btn-secondary:hover { border-color: #00f2fe; color: #00f2fe; }
+
+        .btn-google {
+            width: 100%; padding: 11px 20px; background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(0, 242, 254, 0.4); color: #ffffff; font-weight: 600;
+            border-radius: 25px; cursor: pointer; transition: 0.3s; margin-top: 10px; font-size: 0.92rem;
+        }
+        .btn-google:hover { background: rgba(0, 242, 254, 0.16); border-color: #00f2fe; }
 
         .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 45px; color: #ffffff; }
         .section-title span { color: #00f2fe; }
@@ -109,6 +124,15 @@
         .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; color: #94a3b8; cursor: pointer; }
         .close-modal:hover { color: #00f2fe; }
 
+        .auth-actions { display: flex; gap: 10px; margin-top: 10px; }
+        .auth-actions .btn, .auth-actions .btn-secondary { flex: 1; text-align: center; }
+        .auth-status { margin-top: 14px; font-size: 0.85rem; color: #94a3b8; min-height: 20px; word-break: break-word; }
+        .cloud-scores-box {
+            margin-top: 14px; padding: 10px 12px; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.82rem; color: #cbd5e1; display: none;
+        }
+
         footer {
             text-align: center; padding: 25px; background: rgba(7, 11, 20, 0.9);
             border-top: 1px solid rgba(255, 255, 255, 0.08); color: #64748b; font-size: 0.9rem;
@@ -137,7 +161,7 @@
             <li><a href="#social">Social Media</a></li>
             <li><a href="#contact">Contact</a></li>
             <li><a href="#help">Help</a></li>
-            <li><button class="login-nav-btn" onclick="openLogin()">Login</button></li>
+            <li><button type="button" class="login-nav-btn" id="navAuthBtn" onclick="openLogin()">Login</button></li>
         </ul>
     </nav>
 
@@ -146,12 +170,10 @@
         <div class="welcome-text">Welcome to</div>
         <h1 class="brand-hero">NexusBKV</h1>
         <h2 class="sub-name">I'm <span id="typed-name"></span><span class="cursor">&nbsp;</span></h2>
-        <!-- ඒ badge එකට උඩින් මේ පේළිය දාන්න -->
-<p style="color: #94a3b8; font-size: 1.05rem; font-weight: 500; margin-top: 12px; margin-bottom: 14px; letter-spacing: 0.3px;">
-    BSc (Hons) in Computer Systems & Network Engineering Undergraduate
-</p>
+        <p style="color: #94a3b8; font-size: 1.05rem; font-weight: 500; margin-top: 12px; margin-bottom: 14px; letter-spacing: 0.3px;">
+            BSc (Hons) in Computer Systems & Network Engineering Undergraduate
+        </p>
 
-<!-- දැනට තියෙන badge එක -->
         <div class="role-badge">Network Engineering • Tech Enthusiast • Game Developer</div>
         <p>Welcome to my interactive digital hub. Exploring computer networks, writing clean code, and building creative browser games.</p>
         <a href="#games" class="btn">Explore My Games</a>
@@ -173,46 +195,46 @@
     <section id="contact">
         <h2 class="section-title">Contact & <span>Help Center</span></h2>
         <div class="split-container">
-            
-         <div class="card">
+
+            <div class="card">
                 <h3>📩 Direct Contact</h3>
                 <p>Want to collaborate on a project or discuss networking and game development? Drop a message!</p>
                 <div class="email-pill" id="display-email">📧 Loading email...</div>
-                
+
                 <form name="nexus-contact" method="POST" data-netlify="true">
                     <input type="hidden" name="form-name" value="nexus-contact" />
-                    
+
                     <div class="form-group">
                         <label>Your Name</label>
                         <input type="text" name="name" placeholder="Enter your name" required>
                     </div>
-                    
+
                     <div class="form-group">
                         <label>Your Email</label>
                         <input type="email" name="email" placeholder="Enter your email" required>
                     </div>
-                    
+
                     <div class="form-group">
                         <label>Message</label>
                         <textarea name="message" rows="3" placeholder="Write your message..." required></textarea>
                     </div>
-                    
+
                     <button type="submit" class="btn">Send Message</button>
                 </form>
             </div>
 
-         <div class="card" id="help">
+            <div class="card" id="help">
                 <h3>🛠️ Help & Feedback</h3>
                 <p>Found a bug in a game or have an idea for a new feature? Let me know below!</p>
-                
+
                 <form name="nexus-feedback" method="POST" data-netlify="true">
                     <input type="hidden" name="form-name" value="nexus-feedback" />
-                    
+
                     <div class="form-group">
                         <label>Your Email (Optional - for reply)</label>
                         <input type="email" name="email" placeholder="Enter your email...">
                     </div>
-                    
+
                     <div class="form-group">
                         <label>Topic</label>
                         <select name="topic">
@@ -221,12 +243,12 @@
                             <option value="help">Need Help</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <label>Your Feedback / Issue</label>
                         <textarea name="message" rows="4" placeholder="Describe your feedback or issue here..." required></textarea>
                     </div>
-                    
+
                     <button type="submit" class="btn">Submit Feedback</button>
                 </form>
             </div>
@@ -238,17 +260,28 @@
     <div class="modal-overlay" id="loginModal">
         <div class="modal-box">
             <span class="close-modal" onclick="closeLogin()">&times;</span>
-            <h2 style="margin-bottom: 10px; color: #00f2fe;">NexusBKV Login</h2>
+            <h2 style="margin-bottom: 10px; color: #00f2fe;">NexusBKV Account</h2>
             <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px;">Sign in to sync your game scores across devices.</p>
-            <div class="form-group">
-                <label>Email or Username</label>
-                <input type="text" id="loginUser" placeholder="Enter username or email">
+
+            <div id="authFormFields">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPass" placeholder="••••••••">
+                </div>
+                <div class="auth-actions">
+                    <button type="button" class="btn" id="emailSignInBtn">Sign In</button>
+                    <button type="button" class="btn-secondary" id="emailSignUpBtn">Sign Up</button>
+                </div>
+                <button type="button" class="btn-google" id="googleSignInBtn">Continue with Google</button>
             </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="loginPass" placeholder="••••••••">
-            </div>
-            <button class="btn" style="width: 100%; margin-top: 10px;" onclick="handleLogin()">Sign In</button>
+
+            <button type="button" class="btn-secondary" id="signOutBtn" style="display: none; width: 100%; margin-top: 10px;">Sign Out</button>
+            <div class="cloud-scores-box" id="cloudScoresBox"></div>
+            <p class="auth-status" id="authStatus">Not signed in</p>
         </div>
     </div>
 
@@ -266,92 +299,90 @@
 
             // 1. Load Games
             const gamesContainer = document.getElementById('games-container');
-            SITE_CONFIG.games.forEach(game => {
-                const isLive = game.status === 'live';
-                const card = document.createElement('div');
-                card.className = 'card';
-                if (!isLive) card.style.opacity = '0.65';
-                card.innerHTML = `
-                    <h3>${game.title}</h3>
-                    <p>${game.description}</p>
-                    ${isLive 
-                        ? `<a href="${game.link}" class="btn">Play Now</a>` 
-                        : `<button class="btn" style="background: #1e293b; color: #64748b; cursor: not-allowed;">Coming Soon</button>`
-                    }
-                `;
-                gamesContainer.appendChild(card);
-            });
+            if (gamesContainer && Array.isArray(SITE_CONFIG.games)) {
+                SITE_CONFIG.games.forEach(game => {
+                    const isLive = game.status === 'live';
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    if (!isLive) card.style.opacity = '0.65';
+                    card.innerHTML = `
+                        <h3>${game.title}</h3>
+                        <p>${game.description}</p>
+                        ${isLive
+                            ? `<a href="${game.link}" class="btn">Play Now</a>`
+                            : `<button type="button" class="btn" style="background: #1e293b; color: #64748b; cursor: not-allowed;">Coming Soon</button>`
+                        }
+                    `;
+                    gamesContainer.appendChild(card);
+                });
+            }
 
             // 2. Load Social Media Links
             const socialContainer = document.getElementById('social-container');
-            const socials = [
-                { name: "GitHub", url: SITE_CONFIG.github, desc: "Check out my source code & repos" },
-                { name: "LinkedIn", url: SITE_CONFIG.linkedin, desc: "Connect with B. K. Vihanga Ashinsa" },
-                { name: "YouTube", url: SITE_CONFIG.youtube, desc: "Watch game demos & tech content" }
-            ];
+            if (socialContainer) {
+                const socials = [
+                    { name: "GitHub", url: SITE_CONFIG.github, desc: "Check out my source code & repos" },
+                    { name: "LinkedIn", url: SITE_CONFIG.linkedin, desc: "Connect with B. K. Vihanga Ashinsa" },
+                    { name: "YouTube", url: SITE_CONFIG.youtube, desc: "Watch game demos & tech content" }
+                ];
 
-            socials.forEach(s => {
-                const hasLink = s.url && s.url.trim() !== "";
-                const a = document.createElement('a');
-                a.className = 'card social-card';
-                if (hasLink) {
-                    a.href = s.url;
-                    a.target = "_blank";
-                } else {
-                    a.href = "#social";
-                    a.style.opacity = "0.6";
-                    a.onclick = (e) => { e.preventDefault(); alert(s.name + " link coming soon!"); };
-                }
-                a.innerHTML = `
-                    <h4>${s.name}</h4>
-                    <span>${hasLink ? s.desc : "Link Coming Soon"}</span>
-                `;
-                socialContainer.appendChild(a);
-            });
+                socials.forEach(s => {
+                    const hasLink = s.url && s.url.trim() !== "";
+                    const a = document.createElement('a');
+                    a.className = 'card social-card';
+                    if (hasLink) {
+                        a.href = s.url;
+                        a.target = "_blank";
+                        a.rel = "noopener noreferrer";
+                    } else {
+                        a.href = "#social";
+                        a.style.opacity = "0.6";
+                        a.onclick = (e) => { e.preventDefault(); alert(s.name + " link coming soon!"); };
+                    }
+                    a.innerHTML = `
+                        <h4>${s.name}</h4>
+                        <span>${hasLink ? s.desc : "Link Coming Soon"}</span>
+                    `;
+                    socialContainer.appendChild(a);
+                });
+            }
 
             // 3. Load Email
             const emailEl = document.getElementById('display-email');
-            if (SITE_CONFIG.email) {
+            if (emailEl && SITE_CONFIG.email) {
                 emailEl.textContent = "📧 " + SITE_CONFIG.email;
             }
         }
 
-        function sendDirectEmail() {
-            const name = document.getElementById('contactName').value;
-            const msg = document.getElementById('contactMsg').value;
-            const toEmail = (typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.email) ? SITE_CONFIG.email : "";
-            if (!toEmail) return alert("Email not configured yet!");
-            window.location.href = `mailto:${toEmail}?subject=Message from ${encodeURIComponent(name)} (NexusBKV)&body=${encodeURIComponent(msg)}`;
+        // Typing Animation (Cycles between Vihanga Ashinsa & Ashinsa BKV)
+        const nameOptions = ["Vihanga Ashinsa", "Ashinsa BKV"];
+        const typedNameEl = document.getElementById("typed-name");
+        let wordIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function typeEffect() {
+            if (!typedNameEl) return;
+            const currentWord = nameOptions[wordIndex];
+
+            if (!isDeleting) {
+                typedNameEl.textContent = currentWord.substring(0, charIndex + 1);
+                charIndex++;
+                if (charIndex === currentWord.length) {
+                    isDeleting = true;
+                    setTimeout(typeEffect, 2000);
+                    return;
+                }
+            } else {
+                typedNameEl.textContent = currentWord.substring(0, charIndex - 1);
+                charIndex--;
+                if (charIndex === 0) {
+                    isDeleting = false;
+                    wordIndex = (wordIndex + 1) % nameOptions.length;
+                }
+            }
+            setTimeout(typeEffect, isDeleting ? 60 : 120);
         }
-
-      // Typing Animation (Cycles between Vihanga Ashinsa & Ashinsa BKV)
-     const nameOptions = ["Vihanga Ashinsa", "Ashinsa BKV"];
-     const typedNameEl = document.getElementById("typed-name");
-     let wordIndex = 0;
-     let charIndex = 0;
-     let isDeleting = false;
-
-     function typeEffect() {
-         const currentWord = nameOptions[wordIndex];
-
-         if (!isDeleting) {
-             typedNameEl.textContent = currentWord.substring(0, charIndex + 1);
-             charIndex++;
-             if (charIndex === currentWord.length) {
-                 isDeleting = true;
-                 setTimeout(typeEffect, 2000); // සම්පූර්ණ නම තප්පර 2ක් පෙන්නලා තියනවා
-                 return;
-             }
-         } else {
-             typedNameEl.textContent = currentWord.substring(0, charIndex - 1);
-             charIndex--;
-             if (charIndex === 0) {
-                 isDeleting = false;
-                 wordIndex = (wordIndex + 1) % nameOptions.length;
-             }
-         }
-         setTimeout(typeEffect, isDeleting ? 60 : 120);
-     }
 
         window.onload = () => {
             loadSiteConfig();
@@ -361,18 +392,6 @@
         // Login Modal Controls
         function openLogin() { document.getElementById("loginModal").style.display = "flex"; }
         function closeLogin() { document.getElementById("loginModal").style.display = "none"; }
-        function handleLogin() {
-            const user = document.getElementById("loginUser").value;
-            if(user) {
-                alert("Welcome back, " + user + "! (Cloud database sync will be connected via Firebase next)");
-                closeLogin();
-            } else {
-                alert("Please enter your username/email.");
-            }
-        }
-        function submitFeedback() {
-            alert("Thank you for your feedback! It helps improve NexusBKV.");
-        }
 
         // Interactive Particle Network Animation
         const canvas = document.getElementById('bg-canvas');
@@ -448,6 +467,177 @@
 
         init();
         animate();
+    </script>
+
+    <!-- Firebase Authentication & Cloud Game Score Sync -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signInWithPopup,
+            GoogleAuthProvider,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtiHnH1CaUJQdVrAKi7raQzyYyG8z-Dl8",
+            authDomain: "nexusbkv.firebaseapp.com",
+            projectId: "nexusbkv",
+            storageBucket: "nexusbkv.firebasestorage.app",
+            messagingSenderId: "580515015005",
+            appId: "1:580515015005:web:e7b30a6580f3f2c89b60b4",
+            measurementId: "G-J2WQKDN28Q"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        const navAuthBtn = document.getElementById("navAuthBtn");
+        const authFormFields = document.getElementById("authFormFields");
+        const signOutBtn = document.getElementById("signOutBtn");
+        const authStatus = document.getElementById("authStatus");
+        const cloudScoresBox = document.getElementById("cloudScoresBox");
+
+        function renderCloudScores(scores) {
+            const entries = Object.entries(scores || {});
+            if (!entries.length) {
+                cloudScoresBox.style.display = "block";
+                cloudScoresBox.innerHTML = "<strong>Cloud High Scores:</strong> No scores saved yet.";
+                return;
+            }
+            cloudScoresBox.style.display = "block";
+            cloudScoresBox.innerHTML = "<strong>Cloud High Scores:</strong><br>" +
+                entries.map(([game, score]) => `• ${game}: <b>${score}</b>`).join("<br>");
+        }
+
+        document.getElementById("emailSignInBtn")?.addEventListener("click", async () => {
+            const email = document.getElementById("loginEmail").value.trim();
+            const pass = document.getElementById("loginPass").value;
+            if (!email || !pass) {
+                authStatus.textContent = "Please enter both email and password.";
+                return;
+            }
+            try {
+                authStatus.textContent = "Signing in...";
+                await signInWithEmailAndPassword(auth, email, pass);
+                closeLogin();
+            } catch (err) {
+                authStatus.textContent = err.message;
+            }
+        });
+
+        document.getElementById("emailSignUpBtn")?.addEventListener("click", async () => {
+            const email = document.getElementById("loginEmail").value.trim();
+            const pass = document.getElementById("loginPass").value;
+            if (!email || !pass) {
+                authStatus.textContent = "Please enter an email and password (6+ chars).";
+                return;
+            }
+            try {
+                authStatus.textContent = "Creating account...";
+                await createUserWithEmailAndPassword(auth, email, pass);
+                closeLogin();
+            } catch (err) {
+                authStatus.textContent = err.message;
+            }
+        });
+
+        document.getElementById("googleSignInBtn")?.addEventListener("click", async () => {
+            try {
+                authStatus.textContent = "Opening Google sign-in...";
+                await signInWithPopup(auth, googleProvider);
+                closeLogin();
+            } catch (err) {
+                authStatus.textContent = err.message;
+            }
+        });
+
+        signOutBtn?.addEventListener("click", async () => {
+            try {
+                await signOut(auth);
+            } catch (err) {
+                authStatus.textContent = err.message;
+            }
+        });
+
+        // Save high score to Firestore if higher than existing best
+        window.syncGameScore = async function (gameId, newScore) {
+            const user = auth.currentUser;
+            if (!user || typeof newScore !== "number" || Number.isNaN(newScore)) return null;
+
+            const userRef = doc(db, "users", user.uid);
+            const snap = await getDoc(userRef);
+            const currentData = snap.exists() ? snap.data() : {};
+            const scores = currentData.scores || {};
+            const prevBest = typeof scores[gameId] === "number" ? scores[gameId] : 0;
+            const bestScore = Math.max(prevBest, newScore);
+
+            await setDoc(
+                userRef,
+                {
+                    email: user.email || "",
+                    displayName: user.displayName || "",
+                    scores: {
+                        ...scores,
+                        [gameId]: bestScore
+                    },
+                    updatedAt: serverTimestamp()
+                },
+                { merge: true }
+            );
+
+            renderCloudScores({ ...scores, [gameId]: bestScore });
+            return bestScore;
+        };
+
+        // Retrieve user's cloud scores
+        window.getCloudScores = async function () {
+            const user = auth.currentUser;
+            if (!user) return {};
+            const snap = await getDoc(doc(db, "users", user.uid));
+            return snap.exists() ? (snap.data().scores || {}) : {};
+        };
+
+        // Keep UI & session synced
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const label = user.displayName || user.email || "Account";
+                if (navAuthBtn) navAuthBtn.textContent = label;
+                if (authFormFields) authFormFields.style.display = "none";
+                if (signOutBtn) signOutBtn.style.display = "block";
+                authStatus.textContent = `Signed in as ${user.email}`;
+
+                try {
+                    const scores = await window.getCloudScores();
+                    renderCloudScores(scores);
+                    window.dispatchEvent(new CustomEvent("nexus:auth-ready", { detail: { user, scores } }));
+                } catch (err) {
+                    authStatus.textContent = "Signed in, but could not load scores: " + err.message;
+                }
+            } else {
+                if (navAuthBtn) navAuthBtn.textContent = "Login";
+                if (authFormFields) authFormFields.style.display = "block";
+                if (signOutBtn) signOutBtn.style.display = "none";
+                if (cloudScoresBox) {
+                    cloudScoresBox.style.display = "none";
+                    cloudScoresBox.innerHTML = "";
+                }
+                authStatus.textContent = "Not signed in";
+                window.dispatchEvent(new CustomEvent("nexus:auth-signed-out"));
+            }
+        });
     </script>
 </body>
 </html>
