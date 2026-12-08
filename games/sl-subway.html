@@ -1572,6 +1572,9 @@ window.addEventListener('DOMContentLoaded', function() {
     document.getElementById('gameover-modal').classList.remove('hidden');
     if (currentScore > saveData.highScore) saveData.highScore = Math.floor(currentScore);
     writeSave();
+    if (typeof window.nexusCloudSyncScore === 'function') {
+      window.nexusCloudSyncScore('sl_subway', saveData.highScore);
+    }
     document.getElementById('go-badge').textContent = isVic ? '🏆 CHAMPION!' : '💥 BUSTED!';
     document.getElementById('go-title').textContent = isVic ? 'CONGRATULATIONS!' : 'GAME OVER';
     document.getElementById('go-desc').textContent = `${reason} (${STATIONS[currentStationIdx].name})`;
@@ -1606,6 +1609,9 @@ window.addEventListener('DOMContentLoaded', function() {
   function returnHome() {
     if (currentScore > saveData.highScore) saveData.highScore = Math.floor(currentScore);
     writeSave();
+    if (typeof window.nexusCloudSyncScore === 'function') {
+      window.nexusCloudSyncScore('sl_subway', saveData.highScore);
+    }
     sfx.stopBGM(); gameState = 'MENU';
     document.getElementById('hud').style.display = 'none';
     document.getElementById('pause-modal').classList.add('hidden');

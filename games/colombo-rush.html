@@ -1465,6 +1465,9 @@
         highDistance = distanceKm;
         localStorage.setItem('colombo_rush_high', highDistance.toString());
       }
+      if (typeof window.nexusCloudSyncScore === 'function') {
+        window.nexusCloudSyncScore('colombo_rush', Math.floor(score));
+      }
       finalDist.textContent = distanceKm.toFixed(1) + ' km';
       finalTea.textContent = teaLeaves;
       finalScore.textContent = score;
