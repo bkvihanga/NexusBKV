@@ -14,6 +14,12 @@ const SITE_CONFIG = {
             status: "live" // "live" හෝ "coming_soon"
         },
         {
+            title: "🏃 Colombo Rush 3D",
+            description: "An endless 3D runner set in Sri Lanka! Sprint from Korathota Raja Maha Viharaya all the way to the Lotus Tower, dodging traffic and collecting Ceylon Tea.",
+            link: "games/colombo-rush.html",
+            status: "live"
+        },
+        {
             title: "🚀 Next Creation",
             description: "Another 3D browser game is currently in development at NexusBKV Labs. Stay tuned for the launch!",
             link: "#",

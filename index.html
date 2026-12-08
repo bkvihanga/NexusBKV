@@ -174,37 +174,61 @@
         <h2 class="section-title">Contact & <span>Help Center</span></h2>
         <div class="split-container">
             
-            <div class="card">
+         <div class="card">
                 <h3>📩 Direct Contact</h3>
                 <p>Want to collaborate on a project or discuss networking and game development? Drop a message!</p>
                 <div class="email-pill" id="display-email">📧 Loading email...</div>
-                <div class="form-group">
-                    <label>Your Name</label>
-                    <input type="text" id="contactName" placeholder="Enter your name">
-                </div>
-                <div class="form-group">
-                    <label>Message</label>
-                    <textarea id="contactMsg" rows="3" placeholder="Write your message..."></textarea>
-                </div>
-                <button class="btn" onclick="sendDirectEmail()">Send via Email App</button>
+                
+                <form name="nexus-contact" method="POST" data-netlify="true">
+                    <input type="hidden" name="form-name" value="nexus-contact" />
+                    
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" name="name" placeholder="Enter your name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Your Email</label>
+                        <input type="email" name="email" placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea name="message" rows="3" placeholder="Write your message..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">Send Message</button>
+                </form>
             </div>
 
-            <div class="card" id="help">
+         <div class="card" id="help">
                 <h3>🛠️ Help & Feedback</h3>
                 <p>Found a bug in a game or have an idea for a new feature? Let me know below!</p>
-                <div class="form-group">
-                    <label>Topic</label>
-                    <select>
-                        <option value="feedback">General Feedback</option>
-                        <option value="bug">Report a Game Bug</option>
-                        <option value="help">Need Help</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Your Feedback / Issue</label>
-                    <textarea rows="4" placeholder="Describe your feedback or issue here..."></textarea>
-                </div>
-                <button class="btn" onclick="submitFeedback()">Submit Feedback</button>
+                
+                <form name="nexus-feedback" method="POST" data-netlify="true">
+                    <input type="hidden" name="form-name" value="nexus-feedback" />
+                    
+                    <div class="form-group">
+                        <label>Your Email (Optional - for reply)</label>
+                        <input type="email" name="email" placeholder="Enter your email...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Topic</label>
+                        <select name="topic">
+                            <option value="feedback">General Feedback</option>
+                            <option value="bug">Report a Game Bug</option>
+                            <option value="help">Need Help</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Your Feedback / Issue</label>
+                        <textarea name="message" rows="4" placeholder="Describe your feedback or issue here..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">Submit Feedback</button>
+                </form>
             </div>
 
         </div>
