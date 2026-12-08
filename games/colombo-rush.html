@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Colombo Rush: Korathota to Lotus Tower - Created by Vihanga Ashinsa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700;800&family=Noto+Sans+Sinhala:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    * { 
+      user-select: none; 
+      -webkit-user-select: none; 
+      -webkit-touch-callout: none;
+      touch-action: manipulation; 
+      box-sizing: border-box;
+    }
+    html, body { 
+      font-family: 'Inter', 'Noto Sans Sinhala', sans-serif; 
+      overflow: hidden; 
+      background-color: #030712; 
+      margin: 0; 
+      padding: 0; 
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+    }
+    .hud-title { font-family: 'Orbitron', sans-serif; }
+    .sinhala-font { font-family: 'Noto Sans Sinhala', sans-serif; }
+    .glass-ui { background: rgba(11, 19, 39, 0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(245, 158, 11, 0.35); box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.8); }
+    .glow-amber { text-shadow: 0 0 16px rgba(245, 158, 11, 0.9), 0 0 30px rgba(217, 119, 6, 0.5); }
+    .glow-pink { text-shadow: 0 0 18px rgba(236, 72, 153, 0.9), 0 0 32px rgba(219, 39, 119, 0.55); }
+    .glow-cyan { text-shadow: 0 0 15px rgba(6, 182, 212, 0.85); }
+    @keyframes pulse-turbo { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.06); opacity: 1; } }
+    .pulse-turbo { animation: pulse-turbo 0.75s infinite ease-in-out; }
+    #turboVignette { box-shadow: inset 0 0 95px 30px rgba(245, 158, 11, 0.45); pointer-events: none; }
+    #victoryVignette { box-shadow: inset 0 0 110px 35px rgba(236, 72, 153, 0.55); pointer-events: none; }
+    
+    .touch-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="w-full h-full relative overflow-hidden bg-black text-white">
+
+  <div id="game-container" class="relative w-full h-full overflow-hidden">
+    <canvas id="webgl-canvas" class="w-full h-full block touch-none"></canvas>
+    
+    <div id="turboVignette" class="absolute inset-0 opacity-0 transition-opacity duration-200 pointer-events-none z-10"></div>
+    <div id="victoryVignette" class="absolute inset-0 opacity-0 transition-opacity duration-500 pointer-events-none z-10"></div>
+
+    <div id="countdownOverlay" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center pointer-events-none">
+      <div id="countdownText" class="text-6xl sm:text-7xl font-black text-amber-400 hud-title drop-shadow-[0_0_35px_rgba(245,158,11,0.9)] animate-bounce">
+        READY
+      </div>
+      <div id="countdownSub" class="sinhala-font text-xl text-yellow-200 mt-2 font-bold drop-shadow">
+        කොරතොට රජමහා විහාරයෙන් ආරම්භ වේ
+      </div>
+    </div>
+
+    <div id="hud" class="absolute top-0 left-0 w-full z-20 pointer-events-none p-2 sm:p-3 flex flex-col gap-1.5">
+      <div class="flex justify-between items-center w-full max-w-5xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-xl glass-ui pointer-events-auto border border-amber-500/40 shadow-lg">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+          <span class="text-[10px] sm:text-xs font-black tracking-wider text-amber-300 uppercase hud-title">Created by Vihanga Ashinsa</span>
+        </div>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <div id="stageBadge" class="px-2.5 py-1 text-[10px] font-black rounded-lg bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 uppercase hud-title">
+            STAGE 1: KORATHOTA
+          </div>
+          <div id="fpsCounter" class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-black/70 border border-emerald-500/40 text-emerald-400">
+            60 FPS
+          </div>
+          <button id="soundToggleBtn" class="touch-btn px-3 py-1.5 text-xs font-bold rounded-xl glass-ui hover:border-amber-400 text-slate-200 transition">
+            🔊 SFX ON
+          </button>
+          <button id="pauseBtn" class="touch-btn px-3 py-1.5 text-xs font-bold rounded-xl glass-ui hover:border-amber-400 text-slate-200 transition">
+            ⏸️ PAUSE
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full max-w-3xl mx-auto glass-ui rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-amber-500/30">
+        <div class="flex justify-between items-center text-xs font-bold mb-1">
+          <span class="text-amber-400 flex items-center gap-1.5 truncate">
+            <span>🛕</span> <span id="milestoneLabel">Korathota Raja Maha Viharaya (0.0 km)</span>
+          </span>
+          <span class="text-pink-400 glow-pink flex items-center gap-1.5 shrink-0">
+            <span>🌸</span> Lotus Tower (18.0 km)
+          </span>
+        </div>
+
+        <div class="relative w-full h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-slate-700/60">
+          <div id="progressFill" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-pink-500 w-0 transition-all duration-100 shadow-[0_0_12px_rgba(245,158,11,0.6)]"></div>
+          <div class="absolute top-0 left-[22%] w-0.5 h-full bg-white/40"></div>
+          <div class="absolute top-0 left-[55%] w-0.5 h-full bg-white/40"></div>
+          <div class="absolute top-0 left-[83%] w-0.5 h-full bg-white/40"></div>
+        </div>
+
+        <div class="flex justify-between items-center mt-2 pt-2 border-t border-slate-800/90">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <div>
+              <span class="text-[9px] text-slate-400 tracking-wider uppercase font-semibold">Distance</span>
+              <div class="text-base sm:text-lg font-black text-white"><span id="hudDistance">0.0</span> <span class="text-xs text-amber-400 font-bold">KM</span></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[9px] text-amber-300 font-bold mb-0.5">
+                <span>🥥 THAMBILI TURBO</span>
+                <span id="turboPercent">0%</span>
+              </div>
+              <div class="w-20 sm:w-28 h-2.5 bg-slate-900 rounded-full border border-amber-500/40 overflow-hidden">
+                <div id="turboBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 w-0 transition-all duration-100"></div>
+              </div>
+            </div>
+
+            <div id="turboIndicator" class="hidden px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-[10px] tracking-wider pulse-turbo shadow-lg">
+              ⚡ TURBO DASH!
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 text-right">
+            <div>
+              <span class="text-[9px] text-slate-400 tracking-wider uppercase font-semibold">Ceylon Tea</span>
+              <div class="text-base font-black text-emerald-400 flex items-center justify-end gap-1">
+                <span>🍃</span> <span id="hudTea">0</span>
+              </div>
+            </div>
+            <div>
+              <span class="text-[9px] text-slate-400 tracking-wider uppercase font-semibold">Score</span>
+              <div id="hudScore" class="text-base sm:text-lg font-black text-cyan-300 glow-cyan">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="touchControls" class="absolute bottom-4 left-0 w-full px-4 flex justify-between items-end z-20 pointer-events-none">
+      <div class="flex gap-2.5 pointer-events-auto">
+        <button id="touchLeft" class="touch-btn w-14 h-14 rounded-2xl glass-ui border border-amber-400/50 active:bg-amber-500 active:text-slate-950 text-amber-300 text-2xl font-bold flex items-center justify-center shadow-xl active:scale-95 transition">
+          ◀
+        </button>
+        <button id="touchRight" class="touch-btn w-14 h-14 rounded-2xl glass-ui border border-amber-400/50 active:bg-amber-500 active:text-slate-950 text-amber-300 text-2xl font-bold flex items-center justify-center shadow-xl active:scale-95 transition">
+          ▶
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2 pointer-events-auto">
+        <button id="touchJump" class="touch-btn w-14 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-yellow-500 text-slate-950 font-black text-[11px] flex flex-col items-center justify-center active:scale-95 shadow-xl border border-amber-300">
+          <span class="text-sm leading-none">▲</span>
+          <span>JUMP</span>
+        </button>
+        <button id="touchSlide" class="touch-btn w-14 h-12 rounded-2xl bg-gradient-to-tr from-slate-800 to-slate-700 text-cyan-300 font-black text-[11px] flex flex-col items-center justify-center active:scale-95 shadow-xl border border-cyan-500/50">
+          <span class="text-sm leading-none">▼</span>
+          <span>SLIDE</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="startScreen" class="absolute inset-0 z-30 flex flex-col items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md text-center">
+      <div class="w-full max-w-lg p-5 sm:p-6 rounded-3xl glass-ui border border-amber-500/40 shadow-2xl flex flex-col items-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/60 text-amber-300 text-xs font-black tracking-widest uppercase mb-2.5 hud-title">
+          ⭐ CREATED BY VIHANGA ASHINSA ⭐
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-100 to-pink-500 tracking-tight leading-tight mb-1 hud-title">
+          COLOMBO RUSH 3D
+        </h1>
+        <p class="sinhala-font text-amber-300 font-bold text-xs sm:text-sm mb-3">
+          කොරතොට රජමහා විහාරයේ සිට නෙළුම් කුළුණ දක්වා (18 km Smooth Journey)
+        </p>
+
+        <button id="startGameBtn" class="touch-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-slate-950 font-black text-base tracking-wider shadow-lg shadow-amber-500/40 hover:scale-[1.02] active:scale-95 transition hud-title">
+          START RUNNING 🏃‍♂️💨
+        </button>
+      </div>
+    </div>
+
+    <div id="gameOverScreen" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center p-5 bg-slate-950/90 backdrop-blur-xl text-center">
+      <div class="w-full max-w-sm p-5 rounded-3xl glass-ui border border-rose-500/40 shadow-2xl flex flex-col items-center">
+        <div class="text-4xl mb-1">💥</div>
+        <h2 id="crashTitle" class="text-xl font-black text-rose-500 mb-0.5 hud-title">TRAFFIC COLLISION!</h2>
+        <p id="crashSubtitle" class="sinhala-font text-amber-300 font-bold text-xs mb-3">අනේ පව්! වාහනයක හැප්පුණා...</p>
+
+        <div class="w-full bg-slate-950/80 border border-slate-800 p-3 rounded-xl space-y-1.5 mb-4 text-xs text-slate-300">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Distance Reached:</span>
+            <span id="finalDist" class="text-white font-bold">0.0 km</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Ceylon Tea Leaves:</span>
+            <span id="finalTea" class="text-emerald-400 font-bold">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Total Score:</span>
+            <span id="finalScore" class="text-cyan-300 font-bold text-sm">0</span>
+          </div>
+          <div class="flex justify-between border-t border-slate-800 pt-1.5">
+            <span class="text-slate-400">Personal Best:</span>
+            <span id="bestDist" class="text-amber-300 font-black">0.0 km</span>
+          </div>
+        </div>
+
+        <button id="restartGameBtn" class="touch-btn w-full py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-black text-sm shadow-xl hover:scale-105 active:scale-95 transition mb-2 hud-title">
+          TRY AGAIN (නැවත දුවන්න)
+        </button>
+
+        <div class="text-[10px] text-amber-400 font-black tracking-widest uppercase hud-title">
+          Created by Vihanga Ashinsa
+        </div>
+      </div>
+    </div>
+
+    <div id="victoryScreen" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl text-center">
+      <div class="w-full max-w-md p-6 rounded-3xl glass-ui border border-pink-500/70 shadow-2xl flex flex-col items-center relative overflow-hidden">
+        <div class="text-5xl mb-1 animate-bounce">🌸</div>
+        <h2 class="text-2xl sm:text-3xl font-black text-pink-400 glow-pink mb-1 hud-title">
+          COLOMBO CONQUERED!
+        </h2>
+        <p class="sinhala-font text-amber-300 font-bold text-xs sm:text-sm mb-3">
+          කොරතොට රජමහා විහාරයේ සිට නෙළුම් කුළුණ ඇතුළටම දිව ආවා!
+        </p>
+
+        <div class="w-full bg-slate-950/85 border border-pink-500/40 p-3.5 rounded-2xl space-y-2 mb-4">
+          <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Grand Champion Score</div>
+          <div id="victoryScore" class="text-3xl font-black text-amber-300 glow-amber">0</div>
+        </div>
+
+        <button id="victoryRestartBtn" class="touch-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 text-slate-950 font-black text-sm tracking-wider shadow-xl hover:scale-105 active:scale-95 transition mb-2.5 hud-title">
+          RUN AGAIN (නැවත ජයගන්න) 🏃💨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    class FastSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playLeylandHorn() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          [349.23, 440.0, 523.25, 698.46].forEach((freq) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.045, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.42);
+          });
+        } catch(e) {}
+      }
+      playTukHorn() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          [0, 0.1].forEach((off) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(920, t + off);
+            gain.gain.setValueAtTime(0.05, t + off);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + off + 0.08);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t + off);
+            osc.stop(t + off + 0.08);
+          });
+        } catch(e) {}
+      }
+      playBikeHorn() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(1250, t);
+          gain.gain.setValueAtTime(0.035, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.12);
+        } catch(e) {}
+      }
+      playCarHorn() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          [415, 495].forEach((freq) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.05, t);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.22);
+          });
+        } catch(e) {}
+      }
+      playFootstep() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(110, t);
+          osc.frequency.exponentialRampToValueAtTime(35, t + 0.04);
+          gain.gain.setValueAtTime(0.02, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.04);
+        } catch(e) {}
+      }
+      playJump() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, t);
+          osc.frequency.exponentialRampToValueAtTime(640, t + 0.16);
+          gain.gain.setValueAtTime(0.06, t);
+          gain.gain.linearRampToValueAtTime(0.001, t + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        } catch(e) {}
+      }
+      playSlide() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, t);
+          osc.frequency.linearRampToValueAtTime(90, t + 0.2);
+          gain.gain.setValueAtTime(0.05, t);
+          gain.gain.linearRampToValueAtTime(0.001, t + 0.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.2);
+        } catch(e) {}
+      }
+      playThambili() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          [523, 659, 784, 1046].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t + i * 0.04);
+            gain.gain.setValueAtTime(0.08, t + i * 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.04 + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t + i * 0.04);
+            osc.stop(t + i * 0.04 + 0.25);
+          });
+        } catch(e) {}
+      }
+      playTeaChime() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1350, t);
+          osc.frequency.setValueAtTime(1750, t + 0.05);
+          gain.gain.setValueAtTime(0.07, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        } catch(e) {}
+      }
+      playCrash() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, t);
+          osc.frequency.linearRampToValueAtTime(25, t + 0.45);
+          gain.gain.setValueAtTime(0.25, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
+        } catch(e) {}
+      }
+      playBeep(high = false) {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(high ? 880 : 440, t);
+          gain.gain.setValueAtTime(0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        } catch(e) {}
+      }
+      playVictory() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          [440, 554, 659, 880, 1108, 1318, 1760].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t + i * 0.1);
+            gain.gain.setValueAtTime(0.12, t + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.65);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t + i * 0.1);
+            osc.stop(t + i * 0.1 + 0.65);
+          });
+        } catch(e) {}
+      }
+    }
+
+    const sound = new FastSoundEngine();
+    const TOTAL_DISTANCE_KM = 18.0;
+    const LANE_WIDTH = 3.6;
+    const LANES = [-LANE_WIDTH, 0, LANE_WIDTH];
+    const ROAD_BOUNDARY_X = LANE_WIDTH * 1.65;
+
+    let isPlaying = false, isPaused = false, isCinematicIntro = false;
+    let introTimer = 0, victoryTimer = 0;
+    let isVictoryTransition = false;
+    let distanceKm = 0, score = 0, teaLeaves = 0, thambiliEnergy = 0;
+    const MAX_THAMBILI = 100;
+    
+    // Smooth start speed that accelerates naturally as distance increases
+    let baseRunSpeed = 44.0;
+    let currentSpeed = baseRunSpeed;
+    let currentStage = 1;
+    let highDistance = parseFloat(localStorage.getItem('colombo_rush_high') || '0');
+
+    const hudDistance = document.getElementById('hudDistance');
+    const hudTea = document.getElementById('hudTea');
+    const hudScore = document.getElementById('hudScore');
+    const turboBar = document.getElementById('turboBar');
+    const turboPercent = document.getElementById('turboPercent');
+    const progressFill = document.getElementById('progressFill');
+    const milestoneLabel = document.getElementById('milestoneLabel');
+    const stageBadge = document.getElementById('stageBadge');
+    const turboIndicator = document.getElementById('turboIndicator');
+    const turboVignette = document.getElementById('turboVignette');
+    const victoryVignette = document.getElementById('victoryVignette');
+    const fpsCounter = document.getElementById('fpsCounter');
+    const countdownOverlay = document.getElementById('countdownOverlay');
+    const countdownText = document.getElementById('countdownText');
+    const countdownSub = document.getElementById('countdownSub');
+    const startScreen = document.getElementById('startScreen');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    const crashTitle = document.getElementById('crashTitle');
+    const crashSubtitle = document.getElementById('crashSubtitle');
+    const victoryScreen = document.getElementById('victoryScreen');
+    const finalDist = document.getElementById('finalDist');
+    const finalTea = document.getElementById('finalTea');
+    const finalScore = document.getElementById('finalScore');
+    const bestDist = document.getElementById('bestDist');
+    const victoryScore = document.getElementById('victoryScore');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+
+    bestDist.textContent = highDistance.toFixed(1) + ' km';
+
+    function bindTouchAction(elemOrId, actionFn) {
+      const elem = typeof elemOrId === 'string' ? document.getElementById(elemOrId) : elemOrId;
+      if (!elem) return;
+      const handler = (e) => {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        actionFn();
+      };
+      elem.addEventListener('pointerdown', handler);
+    }
+
+    bindTouchAction('soundToggleBtn', () => {
+      sound.enabled = !sound.enabled;
+      soundToggleBtn.textContent = sound.enabled ? '🔊 SFX ON' : '🔇 SFX OFF';
+    });
+
+    bindTouchAction('pauseBtn', () => {
+      if (!isPlaying || isVictoryTransition || isCinematicIntro) return;
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? '▶️ RESUME' : '⏸️ PAUSE';
+    });
+
+    const canvas = document.getElementById('webgl-canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1e3a8a);
+    scene.fog = new THREE.FogExp2(0x1e3a8a, 0.005);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 850);
+    camera.position.set(0, 19.5, 6);
+    camera.lookAt(0, 20.5, -4);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+    const sunLight = new THREE.DirectionalLight(0xfef08a, 1.35);
+    sunLight.position.set(25, 45, 20);
+    scene.add(sunLight);
+
+    let isPortrait = false;
+    let targetCameraY = 4.6, targetCameraZ = 8.5;
+
+    function updateCameraAspect() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const aspect = w / h;
+      camera.aspect = aspect;
+      isPortrait = aspect < 1.0;
+      if (isPortrait) {
+        camera.fov = Math.min(80, 58 / Math.max(0.65, aspect));
+        targetCameraY = 5.6; targetCameraZ = 11.2;
+      } else {
+        camera.fov = 58; targetCameraY = 4.6; targetCameraZ = 8.5;
+      }
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', updateCameraAspect);
+    window.addEventListener('orientationchange', () => setTimeout(updateCameraAspect, 100));
+    updateCameraAspect();
+
+    function createBlobShadow(radiusX, radiusZ, opacity = 0.5) {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+      grad.addColorStop(0, `rgba(0,0,0,${opacity})`);
+      grad.addColorStop(0.7, `rgba(0,0,0,${opacity * 0.4})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      const texture = new THREE.CanvasTexture(c);
+      const geo = new THREE.PlaneGeometry(radiusX, radiusZ);
+      const mat = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+      const shadow = new THREE.Mesh(geo, mat);
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.02;
+      return shadow;
+    }
+
+    const ROAD_SEGMENT_LENGTH = 100;
+    const roadSegments = [];
+    const roadGroup = new THREE.Group();
+    scene.add(roadGroup);
+
+    const roadMat = new THREE.MeshLambertMaterial({ color: 0x1f2937 });
+    const kerbMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
+    const laneDashMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    const sidewalkMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+
+    function createRoadSegment(zOffset) {
+      const seg = new THREE.Group();
+      seg.position.z = zOffset;
+      const roadGeo = new THREE.PlaneGeometry(LANE_WIDTH * 3.6, ROAD_SEGMENT_LENGTH);
+      const roadMesh = new THREE.Mesh(roadGeo, roadMat);
+      roadMesh.rotation.x = -Math.PI / 2;
+      seg.add(roadMesh);
+
+      [-ROAD_BOUNDARY_X, ROAD_BOUNDARY_X].forEach((xPos) => {
+        const kerb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, ROAD_SEGMENT_LENGTH), kerbMat);
+        kerb.position.set(xPos, 0.19, 0);
+        seg.add(kerb);
+        const sw = new THREE.Mesh(new THREE.BoxGeometry(12.0, 0.32, ROAD_SEGMENT_LENGTH), sidewalkMat);
+        sw.position.set(xPos > 0 ? xPos + 6.2 : xPos - 6.2, 0.16, 0);
+        seg.add(sw);
+      });
+
+      [-LANE_WIDTH * 0.5, LANE_WIDTH * 0.5].forEach(xPos => {
+        for (let z = -ROAD_SEGMENT_LENGTH / 2; z < ROAD_SEGMENT_LENGTH / 2; z += 8) {
+          const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 4.4), laneDashMat);
+          dash.rotation.x = -Math.PI / 2;
+          dash.position.set(xPos, 0.02, z + 2);
+          seg.add(dash);
+        }
+      });
+      return seg;
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const s = createRoadSegment(-i * ROAD_SEGMENT_LENGTH);
+      roadSegments.push(s);
+      roadGroup.add(s);
+    }
+
+    // 1. Korathota Temple Start
+    const korathotaTempleStartGroup = new THREE.Group();
+    korathotaTempleStartGroup.position.set(0, 0, 18);
+    const cliff = new THREE.Mesh(new THREE.CylinderGeometry(28, 35, 30, 12), new THREE.MeshLambertMaterial({ color: 0x14532d }));
+    cliff.position.set(0, 12, -18);
+    korathotaTempleStartGroup.add(cliff);
+
+    const pavilionBase = new THREE.Mesh(new THREE.BoxGeometry(26, 4.5, 16), new THREE.MeshLambertMaterial({ color: 0xfef9c3 }));
+    pavilionBase.position.y = 2.25;
+    korathotaTempleStartGroup.add(pavilionBase);
+
+    for (let px of [-10, -5, 0, 5, 10]) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.65, 3.8, 0.65), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+      col.position.set(px, 6.4, 6.5);
+      korathotaTempleStartGroup.add(col);
+    }
+
+    const upperTerrace = new THREE.Mesh(new THREE.BoxGeometry(25, 0.6, 15), new THREE.MeshLambertMaterial({ color: 0xeab308 }));
+    upperTerrace.position.set(0, 8.4, 0);
+    korathotaTempleStartGroup.add(upperTerrace);
+
+    const lotusMat = new THREE.MeshLambertMaterial({ color: 0xf472b6 });
+    const lotusBase = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 7.2, 1.4, 20), lotusMat);
+    lotusBase.position.set(0, 9.4, -0.5);
+    korathotaTempleStartGroup.add(lotusBase);
+
+    const buddhaMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const virasanaLegs = new THREE.Mesh(new THREE.CylinderGeometry(5.8, 6.8, 2.2, 16), buddhaMat);
+    virasanaLegs.scale.set(1.2, 0.7, 0.85);
+    virasanaLegs.position.set(0, 11.9, -0.5);
+    korathotaTempleStartGroup.add(virasanaLegs);
+
+    const buddhaTorso = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.4, 6.8, 14), buddhaMat);
+    buddhaTorso.position.set(0, 15.6, -0.5);
+    korathotaTempleStartGroup.add(buddhaTorso);
+
+    const buddhaHead = new THREE.Mesh(new THREE.SphereGeometry(1.95, 16, 16), buddhaMat);
+    buddhaHead.position.set(0, 20.2, -0.5);
+    korathotaTempleStartGroup.add(buddhaHead);
+
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(3.0, 0.22, 10, 28), new THREE.MeshBasicMaterial({ color: 0xfcd34d }));
+    halo.position.set(0, 20.2, -1.8);
+    korathotaTempleStartGroup.add(halo);
+
+    const tsCanvas = document.createElement('canvas');
+    tsCanvas.width = 512; tsCanvas.height = 128;
+    const tsCtx = tsCanvas.getContext('2d');
+    tsCtx.fillStyle = '#b45309'; tsCtx.fillRect(0, 0, 512, 128);
+    tsCtx.fillStyle = '#ffffff'; tsCtx.font = 'bold 34px sans-serif'; tsCtx.textAlign = 'center';
+    tsCtx.fillText('☸ කොරතොට රජමහා විහාරය', 256, 55);
+    tsCtx.font = 'bold 22px sans-serif';
+    tsCtx.fillText('KORATHOTA RAJA MAHA VIHARAYA (0.0 KM)', 256, 95);
+    const tsTex = new THREE.CanvasTexture(tsCanvas);
+    const tsMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 2.3), new THREE.MeshBasicMaterial({ map: tsTex }));
+    tsMesh.position.set(0, 8.8, 7.8);
+    korathotaTempleStartGroup.add(tsMesh);
+    scene.add(korathotaTempleStartGroup);
+
+    // 2. Lotus Tower Finish
+    const lotusTowerGroup = new THREE.Group();
+    lotusTowerGroup.position.set(0, 0, -440);
+    const stemMesh = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 8.0, 160, 18), new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
+    stemMesh.position.y = 80;
+    lotusTowerGroup.add(stemMesh);
+
+    const petalPod = new THREE.Mesh(new THREE.SphereGeometry(18, 18, 18), new THREE.MeshBasicMaterial({ color: 0xec4899 }));
+    petalPod.position.y = 165; petalPod.scale.set(1.3, 1.55, 1.3);
+    lotusTowerGroup.add(petalPod);
+
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(1.7, 60, 14), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+    spire.position.y = 205;
+    lotusTowerGroup.add(spire);
+
+    const entranceGate = new THREE.Group();
+    entranceGate.position.set(0, 0, 21.5);
+    const gateArch = new THREE.Mesh(new THREE.BoxGeometry(11, 8.5, 3), new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+    gateArch.position.y = 4.25; entranceGate.add(gateArch);
+    const glassDoors = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 6.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88 }));
+    glassDoors.position.set(0, 3.8, 1.6); entranceGate.add(glassDoors);
+    lotusTowerGroup.add(entranceGate);
+    scene.add(lotusTowerGroup);
+
+    // 3. RUNNER RIG
+    const playerGroup = new THREE.Group();
+    scene.add(playerGroup);
+    playerGroup.add(createBlobShadow(1.6, 1.6, 0.6));
+
+    const characterRig = new THREE.Group();
+    playerGroup.add(characterRig);
+
+    const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.25, 0.45), new THREE.MeshLambertMaterial({ color: 0x1d4ed8 }));
+    torsoMesh.position.y = 1.75;
+    characterRig.add(torsoMesh);
+
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), new THREE.MeshLambertMaterial({ color: 0x92400e }));
+    headMesh.position.y = 2.6;
+    characterRig.add(headMesh);
+
+    const headbandMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.12, 14), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+    headbandMesh.position.y = 2.72;
+    characterRig.add(headbandMesh);
+
+    const skinMaterial = new THREE.MeshLambertMaterial({ color: 0x78350f });
+    const whiteShoeMaterial = new THREE.MeshLambertMaterial({ color: 0xffffff });
+
+    const leftLegPivot = new THREE.Group();
+    leftLegPivot.position.set(-0.25, 1.15, 0);
+    const leftLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.1, 0.24), skinMaterial);
+    leftLegMesh.position.y = -0.55;
+    leftLegPivot.add(leftLegMesh);
+    const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.42), whiteShoeMaterial);
+    leftShoe.position.set(0, -1.05, 0.08);
+    leftLegPivot.add(leftShoe);
+    characterRig.add(leftLegPivot);
+
+    const rightLegPivot = new THREE.Group();
+    rightLegPivot.position.set(0.25, 1.15, 0);
+    const rightLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.1, 0.24), skinMaterial);
+    rightLegMesh.position.y = -0.55;
+    rightLegPivot.add(rightLegMesh);
+    const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.42), whiteShoeMaterial);
+    rightShoe.position.set(0, -1.05, 0.08);
+    rightLegPivot.add(rightShoe);
+    characterRig.add(rightLegPivot);
+
+    const leftArmPivot = new THREE.Group();
+    leftArmPivot.position.set(-0.55, 2.25, 0);
+    const leftArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.95, 0.2), skinMaterial);
+    leftArmMesh.position.y = -0.45;
+    leftArmPivot.add(leftArmMesh);
+    characterRig.add(leftArmPivot);
+
+    const rightArmPivot = new THREE.Group();
+    rightArmPivot.position.set(0.55, 2.25, 0);
+    const rightArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.95, 0.2), skinMaterial);
+    rightArmMesh.position.y = -0.45;
+    rightArmPivot.add(rightArmMesh);
+    characterRig.add(rightArmPivot);
+
+    const player = {
+      laneIndex: 1, currentX: 0, targetX: 0, y: 0, velocityY: 0,
+      isJumping: false, isSliding: false, slideTimer: 0, isTurbo: false, turboTimer: 0,
+      animTime: 0, stepDistance: 0,
+      reset() {
+        this.laneIndex = 1; this.currentX = 0; this.targetX = 0; this.y = 0; this.velocityY = 0;
+        this.isJumping = false; this.isSliding = false; this.slideTimer = 0; this.isTurbo = false; this.turboTimer = 0;
+        this.animTime = 0; this.stepDistance = 0;
+        playerGroup.position.set(0, 0, 0);
+        characterRig.scale.set(1, 1, 1); characterRig.rotation.x = 0;
+      }
+    };
+
+    // 4. ROADSIDE SCENERY
+    function createBillboard(text, bgColor, textColor = '#ffffff') {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgColor; ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = textColor; ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 32);
+      const tex = new THREE.CanvasTexture(c);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), new THREE.MeshBasicMaterial({ map: tex }));
+      return sign;
+    }
+
+    function createSinhalaVillageKade() {
+      const kade = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(6.5, 4.0, 5.5), new THREE.MeshLambertMaterial({ color: 0xfef08a }));
+      base.position.y = 2.0; kade.add(base);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.4, 2.2, 4), new THREE.MeshLambertMaterial({ color: 0x991b1b }));
+      roof.rotation.y = Math.PI / 4; roof.position.y = 5.0; kade.add(roof);
+      [-1.8, 1.8].forEach(bx => {
+        const bunch = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.45, 1.2, 6), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        bunch.position.set(bx, 2.6, 3.0); kade.add(bunch);
+      });
+      const sign = createBillboard('කඩුවල බත් කඩේ', '#b45309');
+      sign.position.set(0, 3.8, 2.85); kade.add(sign);
+      return kade;
+    }
+
+    function createPetrolShed() {
+      const shed = new THREE.Group();
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.8, 7.0), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
+      canopy.position.y = 5.2; shed.add(canopy);
+      [-3.5, 3.5].forEach(cx => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 5.0, 8), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        p.position.set(cx, 2.5, 0); shed.add(p);
+      });
+      [-1.8, 1.8].forEach(px => {
+        const pump = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 1.2), new THREE.MeshLambertMaterial({ color: 0x1e3a8a }));
+        pump.position.set(px, 1.1, 0); shed.add(pump);
+      });
+      const sign = createBillboard('CEYPETCO FUEL', '#dc2626', '#fef08a');
+      sign.position.set(0, 5.4, 3.6); shed.add(sign);
+      return shed;
+    }
+
+    function createCommercialHotel() {
+      const hotel = new THREE.Group();
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(8.0, 11.5, 6.5), new THREE.MeshLambertMaterial({ color: 0x0f766e }));
+      tower.position.y = 5.75; hotel.add(tower);
+      const sign = createBillboard('★ GRAND LANKA HOTEL', '#0e7490');
+      sign.position.set(0, 10.5, 3.35); hotel.add(sign);
+      return hotel;
+    }
+
+    function createCarSalesLot() {
+      const lot = new THREE.Group();
+      const office = new THREE.Mesh(new THREE.BoxGeometry(6.0, 4.0, 4.5), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+      office.position.set(0, 2.0, -2.5); lot.add(office);
+      const sign = createBillboard('COLOMBO AUTO SALES', '#16a34a');
+      sign.position.set(0, 4.3, 0); lot.add(sign);
+      [-1.9, 1.9].forEach((cx, idx) => {
+        const car = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.85, 2.8), new THREE.MeshLambertMaterial({ color: idx === 0 ? 0xef4444 : 0x3b82f6 }));
+        car.position.set(cx, 0.42, 2.4); lot.add(car);
+      });
+      return lot;
+    }
+
+    function createNightClub() {
+      const club = new THREE.Group();
+      const bldg = new THREE.Mesh(new THREE.BoxGeometry(7.5, 8.5, 6.0), new THREE.MeshLambertMaterial({ color: 0x1e1b4b }));
+      bldg.position.y = 4.25; club.add(bldg);
+      const sign = createBillboard('♫ SKY LOUNGE COLOMBO', '#ec4899');
+      sign.position.set(0, 7.8, 3.1); club.add(sign);
+      return club;
+    }
+
+    function createPalmTree() {
+      const palm = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.35, 7.0, 6), new THREE.MeshLambertMaterial({ color: 0x451a03 }));
+      trunk.position.y = 3.5; palm.add(trunk);
+      for (let i = 0; i < 4; i++) {
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(2.5, 3.8, 5), new THREE.MeshLambertMaterial({ color: 0x15803d }));
+        leaf.position.set(Math.sin(i) * 0.45, 7.4, Math.cos(i) * 0.45);
+        palm.add(leaf);
+      }
+      return palm;
+    }
+
+    const roadsideDecorations = [];
+    const decorGens = [createSinhalaVillageKade, createPalmTree, createPetrolShed, createCommercialHotel, createCarSalesLot, createNightClub];
+    for (let i = 0; i < 28; i++) {
+      const isLeft = i % 2 === 0;
+      const gen = decorGens[i % decorGens.length];
+      const obj = gen();
+      obj.position.set(isLeft ? -ROAD_BOUNDARY_X - 6.0 : ROAD_BOUNDARY_X + 6.0, 0, -i * 18 - 15);
+      if (isLeft) obj.rotation.y = Math.PI / 2; else obj.rotation.y = -Math.PI / 2;
+      scene.add(obj); roadsideDecorations.push(obj);
+    }
+
+    // 5. VEHICLE FACTORIES
+    const wheelMaterial = new THREE.MeshLambertMaterial({ color: 0x18181b });
+    const wheelGeometry = new THREE.CylinderGeometry(0.48, 0.48, 0.35, 12);
+    wheelGeometry.rotateZ(Math.PI / 2);
+
+    function createAshokLeylandBus(isCTB = true) {
+      const bus = new THREE.Group();
+      bus.add(createBlobShadow(3.1, 8.5, 0.55));
+
+      const bodyColor = isCTB ? 0xb91c1c : 0x1d4ed8;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.65, 7.8), new THREE.MeshLambertMaterial({ color: bodyColor }));
+      body.position.y = 1.7;
+      bus.add(body);
+
+      const board = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.42, 0.1), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      board.position.set(0, 2.65, 3.92);
+      bus.add(board);
+
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.95, 0.1), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      glass.position.set(0, 1.85, 3.92);
+      bus.add(glass);
+
+      [-1.28, 1.28].forEach(sx => {
+        const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 5.8), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+        sideGlass.position.set(sx, 1.85, 0.2);
+        bus.add(sideGlass);
+      });
+
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.65, 0.1), new THREE.MeshLambertMaterial({ color: 0x18181b }));
+      grille.position.set(0, 0.9, 3.92);
+      bus.add(grille);
+
+      const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.35, 0.3), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+      bumper.position.set(0, 0.45, 3.96);
+      bus.add(bumper);
+
+      [-0.85, 0.85].forEach(hx => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.25, 0.1), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        hl.position.set(hx, 0.85, 3.94);
+        bus.add(hl);
+      });
+
+      [[-1.25, 0.48, 2.3], [1.25, 0.48, 2.3], [-1.25, 0.48, -2.3], [1.25, 0.48, -2.3]].forEach(pos => {
+        const w = new THREE.Mesh(wheelGeometry, wheelMaterial);
+        w.position.set(...pos);
+        bus.add(w);
+      });
+
+      bus.userData = { type: 'bus', radius: 1.35, length: 7.8, height: 2.85, relativeSpeed: 10 + Math.random() * 8 };
+      return bus;
+    }
+
+    function createBajajTukTuk(colorHex = 0x15803d, isLaneSwitcher = false) {
+      const tuk = new THREE.Group();
+      tuk.add(createBlobShadow(2.1, 3.3, 0.5));
+
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.75, 2.6), new THREE.MeshLambertMaterial({ color: colorHex }));
+      chassis.position.y = 0.68;
+      tuk.add(chassis);
+
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.95, 2.1), new THREE.MeshLambertMaterial({ color: 0x18181b }));
+      canopy.position.set(0, 1.45, -0.15);
+      tuk.add(canopy);
+
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.65, 0.08), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+      glass.position.set(0, 1.45, 0.95);
+      tuk.add(glass);
+
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.6), new THREE.MeshLambertMaterial({ color: colorHex }));
+      nose.position.set(0, 0.65, 1.4);
+      tuk.add(nose);
+
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      hl.position.set(0, 0.75, 1.68);
+      tuk.add(hl);
+
+      if (isLaneSwitcher) {
+        const indicator = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+        indicator.position.set(0.85, 0.85, 0.8);
+        tuk.add(indicator);
+        tuk.userData.indicator = indicator;
+      }
+
+      const tukWheelGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.26, 10);
+      tukWheelGeo.rotateZ(Math.PI / 2);
+      const fw = new THREE.Mesh(tukWheelGeo, wheelMaterial);
+      fw.position.set(0, 0.34, 1.4);
+      tuk.add(fw);
+
+      [-0.75, 0.75].forEach(rx => {
+        const rw = new THREE.Mesh(tukWheelGeo, wheelMaterial);
+        rw.position.set(rx, 0.34, -0.85);
+        tuk.add(rw);
+      });
+
+      tuk.userData = { type: 'tuktuk', radius: 1.05, length: 2.7, height: 1.85, isLaneSwitcher, switchTimer: 0, switchTargetLane: 0, relativeSpeed: 10 + Math.random() * 8 };
+      return tuk;
+    }
+
+    function createMotorbike(isLaneSwitcher = false) {
+      const bike = new THREE.Group();
+      bike.add(createBlobShadow(1.1, 2.5, 0.45));
+
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 2.1), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
+      frame.position.y = 0.55;
+      bike.add(frame);
+
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+      handle.position.set(0, 1.05, 0.55);
+      bike.add(handle);
+
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      hl.position.set(0, 0.92, 1.05);
+      bike.add(hl);
+
+      const riderBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.65, 0.35), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+      riderBody.position.set(0, 1.05, -0.15);
+      bike.add(riderBody);
+
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+      helmet.position.set(0, 1.55, -0.1);
+      bike.add(helmet);
+
+      const bikeWheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.15, 10);
+      bikeWheelGeo.rotateZ(Math.PI / 2);
+      const fw = new THREE.Mesh(bikeWheelGeo, wheelMaterial);
+      fw.position.set(0, 0.36, 0.9);
+      bike.add(fw);
+
+      const rw = new THREE.Mesh(bikeWheelGeo, wheelMaterial);
+      rw.position.set(0, 0.36, -0.8);
+      bike.add(rw);
+
+      bike.userData = { type: 'bike', radius: 0.85, length: 2.1, height: 1.7, isLaneSwitcher, switchTimer: 0, switchTargetLane: 0, relativeSpeed: 16 + Math.random() * 10 };
+      return bike;
+    }
+
+    function createCityCar() {
+      const car = new THREE.Group();
+      car.add(createBlobShadow(2.2, 4.4, 0.5));
+      const colors = [0xf8fafc, 0x94a3b8, 0xef4444, 0x0284c7];
+      const carMat = new THREE.MeshLambertMaterial({ color: colors[Math.floor(Math.random() * colors.length)] });
+
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.65, 4.2), carMat);
+      chassis.position.y = 0.55;
+      car.add(chassis);
+
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 2.3), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+      cabin.position.set(0, 1.15, -0.2);
+      car.add(cabin);
+
+      [-0.65, 0.65].forEach(hx => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.18, 0.1), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        hl.position.set(hx, 0.65, 2.12);
+        car.add(hl);
+      });
+
+      const carWheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.25, 10);
+      carWheelGeo.rotateZ(Math.PI / 2);
+      [[-0.92, 0.36, 1.3], [0.92, 0.36, 1.3], [-0.92, 0.36, -1.3], [0.92, 0.36, -1.3]].forEach(pos => {
+        const w = new THREE.Mesh(carWheelGeo, wheelMaterial);
+        w.position.set(...pos);
+        car.add(w);
+      });
+
+      car.userData = { type: 'car', radius: 1.15, length: 4.2, height: 1.5, relativeSpeed: 13 + Math.random() * 8 };
+      return car;
+    }
+
+    function createTipperTruck() {
+      const truck = new THREE.Group();
+      truck.add(createBlobShadow(3.2, 8.8, 0.6));
+
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.5, 2.4), new THREE.MeshLambertMaterial({ color: 0xea580c }));
+      cab.position.set(0, 1.6, 2.6);
+      truck.add(cab);
+
+      const dumper = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.1, 5.4), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+      dumper.position.set(0, 1.7, -1.4);
+      truck.add(dumper);
+
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 0.1), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+      windshield.position.set(0, 2.05, 3.82);
+      truck.add(windshield);
+
+      const truckWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 0.4, 10);
+      truckWheelGeo.rotateZ(Math.PI / 2);
+      [
+        [-1.25, 0.52, 2.6], [1.25, 0.52, 2.6],
+        [-1.25, 0.52, -0.6], [1.25, 0.52, -0.6],
+        [-1.25, 0.52, -2.4], [1.25, 0.52, -2.4]
+      ].forEach(pos => {
+        const w = new THREE.Mesh(truckWheelGeo, wheelMaterial);
+        w.position.set(...pos);
+        truck.add(w);
+      });
+
+      truck.userData = { type: 'truck', radius: 1.45, length: 8.2, height: 2.9, relativeSpeed: 8 + Math.random() * 6 };
+      return truck;
+    }
+
+    function createOverheadGantry() {
+      const gantry = new THREE.Group();
+      [-LANE_WIDTH * 0.48, LANE_WIDTH * 0.48].forEach(px => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 4.2, 6), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+        post.position.set(px, 2.1, 0); gantry.add(post);
+      });
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(LANE_WIDTH * 0.98, 1.2, 0.16), new THREE.MeshLambertMaterial({ color: 0x065f46 }));
+      sign.position.set(0, 2.85, 0); gantry.add(sign);
+      gantry.userData = { type: 'overhead', radius: 1.25, height: 3.1, needSlide: true };
+      return gantry;
+    }
+
+    function createThambiliMesh() {
+      const thambili = new THREE.Group();
+      const coco = new THREE.Mesh(new THREE.SphereGeometry(0.58, 10, 10), new THREE.MeshLambertMaterial({ color: 0xf59e0b, emissive: 0xd97706 }));
+      coco.scale.set(1.0, 1.25, 1.0); coco.position.y = 1.0; thambili.add(coco);
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.35, 6), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+      stalk.position.set(0, 1.75, 0); thambili.add(stalk);
+      thambili.userData = { type: 'thambili', radius: 1.1 };
+      return thambili;
+    }
+
+    function createCeylonTeaBudMesh() {
+      const tea = new THREE.Group();
+      const leafGeo = new THREE.ConeGeometry(0.32, 0.85, 5);
+      const leafMat = new THREE.MeshLambertMaterial({ color: 0x22c55e, emissive: 0x15803d });
+      const center = new THREE.Mesh(leafGeo, leafMat); center.position.y = 1.05; tea.add(center);
+      tea.userData = { type: 'tea', radius: 1.0 };
+      return tea;
+    }
+
+    const activeObstacles = [];
+    const activePickups = [];
+    let waveTimer = 0;
+
+    // Gradual difficulty scaling: Interval shortens and traffic increases with distance
+    function spawnDynamicWave(delta) {
+      if (distanceKm >= TOTAL_DISTANCE_KM - 0.4) return;
+      waveTimer += delta;
+      
+      let interval = 0.95 - (distanceKm * 0.035);
+      if (interval < 0.38) interval = 0.38;
+
+      if (waveTimer >= interval) {
+        waveTimer = 0;
+        const spawnZ = -145;
+        const roll = Math.random();
+
+        // 1. Dual Vehicle Roadblocks
+        if (roll < 0.52) {
+          const openLane = Math.floor(Math.random() * 3);
+          for (let l = 0; l < 3; l++) {
+            if (l !== openLane) {
+              const vType = Math.random();
+              let v;
+              if (vType < 0.45) {
+                v = createAshokLeylandBus(Math.random() > 0.4);
+                sound.playLeylandHorn();
+              } else if (vType < 0.72) {
+                v = createTipperTruck();
+              } else {
+                v = createCityCar();
+                sound.playCarHorn();
+              }
+              v.position.set(LANES[l], 0, spawnZ);
+              scene.add(v);
+              activeObstacles.push(v);
+            }
+          }
+        }
+        // 2. High-speed Lane Switchers (Tuk Tuk / Motorbike cutting across lanes)
+        else if (roll < 0.80) {
+          const startLane = Math.floor(Math.random() * 3);
+          let targetLane = (startLane + 1) % 3;
+          if (Math.random() > 0.5) targetLane = (startLane + 2) % 3;
+          const isBike = Math.random() > 0.45;
+          const v = isBike ? createMotorbike(true) : createBajajTukTuk(0xca8a04, true);
+          v.position.set(LANES[startLane], 0, spawnZ);
+          v.userData.switchTargetLane = LANES[targetLane];
+          scene.add(v);
+          activeObstacles.push(v);
+          if (isBike) sound.playBikeHorn(); else sound.playTukHorn();
+        }
+        // 3. Overhead Highway Gantries
+        else if (roll < 0.90) {
+          const lane = Math.floor(Math.random() * 3);
+          const h = createOverheadGantry();
+          h.position.set(LANES[lane], 0, spawnZ);
+          scene.add(h);
+          activeObstacles.push(h);
+        }
+        // 4. Tea & Thambili Collectibles
+        else {
+          const lane = Math.floor(Math.random() * 3);
+          const item = Math.random() > 0.45 ? createThambiliMesh() : createCeylonTeaBudMesh();
+          item.position.set(LANES[lane], 0, spawnZ);
+          scene.add(item);
+          activePickups.push(item);
+        }
+      }
+    }
+
+    function shiftLeft() {
+      if (!isPlaying || isPaused || isVictoryTransition || isCinematicIntro) return;
+      if (player.laneIndex > 0) { player.laneIndex--; player.targetX = LANES[player.laneIndex]; }
+      else { player.targetX = -ROAD_BOUNDARY_X - 0.8; }
+    }
+    function shiftRight() {
+      if (!isPlaying || isPaused || isVictoryTransition || isCinematicIntro) return;
+      if (player.laneIndex < 2) { player.laneIndex++; player.targetX = LANES[player.laneIndex]; }
+      else { player.targetX = ROAD_BOUNDARY_X + 0.8; }
+    }
+    function doJump() {
+      if (!isPlaying || isPaused || isVictoryTransition || isCinematicIntro) return;
+      if (!player.isJumping && !player.isSliding) {
+        player.isJumping = true; player.velocityY = 17.5; sound.playJump();
+      }
+    }
+    function doSlide() {
+      if (!isPlaying || isPaused || isVictoryTransition || isCinematicIntro) return;
+      if (!player.isSliding && !player.isJumping) {
+        player.isSliding = true; player.slideTimer = 0.58; sound.playSlide();
+      }
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') shiftLeft();
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') shiftRight();
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') { doJump(); e.preventDefault(); }
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { doSlide(); e.preventDefault(); }
+    });
+
+    bindTouchAction('touchLeft', shiftLeft);
+    bindTouchAction('touchRight', shiftRight);
+    bindTouchAction('touchJump', doJump);
+    bindTouchAction('touchSlide', doSlide);
+
+    let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+
+    window.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button')) return;
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+      touchStartTime = performance.now();
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (e.target.closest('button')) return;
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
+      const diffX = endX - touchStartX;
+      const diffY = endY - touchStartY;
+      const timeDiff = performance.now() - touchStartTime;
+
+      if (timeDiff > 600) return;
+
+      const absX = Math.abs(diffX);
+      const absY = Math.abs(diffY);
+      const threshold = 25;
+
+      if (absX > threshold || absY > threshold) {
+        if (absX > absY) {
+          if (diffX > 0) shiftRight();
+          else shiftLeft();
+        } else {
+          if (diffY < 0) doJump();
+          else doSlide();
+        }
+      }
+    }, { passive: true });
+
+    let lastTime = performance.now();
+    let frameCount = 0, fpsTimer = 0;
+
+    function gameLoop(now) {
+      requestAnimationFrame(gameLoop);
+      const delta = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      frameCount++; fpsTimer += delta;
+      if (fpsTimer >= 0.5) {
+        fpsCounter.textContent = `${Math.round(frameCount / fpsTimer)} FPS`;
+        frameCount = 0; fpsTimer = 0;
+      }
+
+      if (!isPlaying && !isCinematicIntro) {
+        camera.position.x = Math.sin(now * 0.0003) * 2;
+        camera.position.y = 19.5; camera.position.z = 7;
+        camera.lookAt(0, 20.2, -1);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (isCinematicIntro) {
+        introTimer += delta;
+        const progress = Math.min(1.0, introTimer / 2.6);
+        const ease = 0.5 - 0.5 * Math.cos(progress * Math.PI);
+        camera.position.x = 0;
+        camera.position.y = 19.5 + (4.6 - 19.5) * ease;
+        camera.position.z = 7 + (8.5 - 7) * ease;
+        camera.lookAt(0, 20.2 + (1.8 - 20.2) * ease, -10 * ease);
+        if (introTimer < 0.9) { countdownText.textContent = 'READY'; }
+        else if (introTimer < 1.8) { countdownText.textContent = 'SET'; }
+        else { countdownText.textContent = 'RUN!'; }
+
+        if (introTimer >= 2.6) {
+          isCinematicIntro = false; isPlaying = true;
+          countdownOverlay.classList.add('hidden');
+        }
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (isVictoryTransition) {
+        victoryTimer += delta;
+        currentSpeed = 38.0;
+        player.currentX += (0 - player.currentX) * 8 * delta;
+        playerGroup.position.x = player.currentX;
+        lotusTowerGroup.position.z += currentSpeed * delta;
+        camera.position.y += (3.6 - camera.position.y) * 4 * delta;
+        camera.position.z += (-6 - camera.position.z) * 4 * delta;
+        camera.lookAt(0, 3.8, -40);
+        if (victoryTimer > 2.8) {
+          isPlaying = false;
+          victoryScore.textContent = score + (teaLeaves * 150);
+          victoryScreen.classList.remove('hidden');
+        }
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (isPaused) { renderer.render(scene, camera); return; }
+
+      if (distanceKm < 4.0) { currentStage = 1; stageBadge.textContent = 'STAGE 1: KORATHOTA'; }
+      else if (distanceKm < 10.0) { currentStage = 2; stageBadge.textContent = 'STAGE 2: KELANI HIGHWAY'; }
+      else if (distanceKm < 15.0) { currentStage = 3; stageBadge.textContent = 'STAGE 3: OUTER URBAN'; }
+      else { currentStage = 4; stageBadge.textContent = 'STAGE 4: LOTUS TOWER RUSH'; }
+
+      // Smooth and challenging progressive speed acceleration
+      if (player.isTurbo) {
+        currentSpeed = (baseRunSpeed + (distanceKm * 2.85)) * 1.6;
+        player.turboTimer -= delta;
+        thambiliEnergy = Math.max(0, (player.turboTimer / 5.5) * 100);
+        turboVignette.style.opacity = '1';
+        if (player.turboTimer <= 0) {
+          player.isTurbo = false; turboIndicator.classList.add('hidden'); turboVignette.style.opacity = '0';
+        }
+      } else {
+        currentSpeed = baseRunSpeed + (distanceKm * 2.85);
+      }
+
+      turboBar.style.width = thambiliEnergy + '%';
+      turboPercent.textContent = Math.round(thambiliEnergy) + '%';
+      distanceKm += (currentSpeed * delta * 0.0017);
+      if (distanceKm > TOTAL_DISTANCE_KM) distanceKm = TOTAL_DISTANCE_KM;
+
+      hudDistance.textContent = distanceKm.toFixed(1);
+      score += Math.round(currentSpeed * delta * 15);
+      hudScore.textContent = score;
+      progressFill.style.width = ((distanceKm / TOTAL_DISTANCE_KM) * 100) + '%';
+
+      if (distanceKm >= TOTAL_DISTANCE_KM && !isVictoryTransition) {
+        isVictoryTransition = true; victoryTimer = 0; sound.playVictory();
+        victoryVignette.style.opacity = '1';
+        activeObstacles.forEach(o => scene.remove(o));
+        activeObstacles.length = 0;
+        return;
+      }
+
+      lotusTowerGroup.position.z = -440 + ((distanceKm / TOTAL_DISTANCE_KM) * 100 * 3.9);
+
+      player.currentX += (player.targetX - player.currentX) * 20 * delta;
+      playerGroup.position.x = player.currentX;
+
+      if (Math.abs(player.currentX) >= ROAD_BOUNDARY_X) {
+        isPlaying = false; sound.playCrash();
+        crashTitle.textContent = 'ROAD BOUNDARY CRASH!';
+        crashSubtitle.textContent = 'පාරෙන් ඉවතට පැන කොන්ක්‍රීට් බැම්මේ හැප්පුණා!';
+        finishRun();
+        return;
+      }
+
+      if (player.isJumping) {
+        player.y += player.velocityY * delta;
+        player.velocityY -= 46 * delta;
+        if (player.y <= 0) { player.y = 0; player.isJumping = false; sound.playFootstep(); }
+      }
+      if (player.isSliding) {
+        player.slideTimer -= delta;
+        characterRig.scale.set(1.15, 0.42, 1.15); characterRig.rotation.x = -0.4;
+        if (player.slideTimer <= 0) { player.isSliding = false; characterRig.scale.set(1, 1, 1); characterRig.rotation.x = 0; }
+      }
+      playerGroup.position.y = player.y;
+
+      player.animTime += currentSpeed * delta * 0.48;
+      if (!player.isSliding) {
+        const swing = Math.sin(player.animTime) * 0.85;
+        leftLegPivot.rotation.x = swing;
+        rightLegPivot.rotation.x = -swing;
+        leftArmPivot.rotation.x = -swing * 0.95;
+        rightArmPivot.rotation.x = swing * 0.95;
+        characterRig.rotation.y = Math.sin(player.animTime) * 0.08;
+
+        player.stepDistance += currentSpeed * delta;
+        if (player.stepDistance > 5.2 && !player.isJumping) { player.stepDistance = 0; sound.playFootstep(); }
+      }
+
+      roadSegments.forEach(seg => {
+        seg.position.z += currentSpeed * delta;
+        if (seg.position.z > ROAD_SEGMENT_LENGTH) seg.position.z -= 4 * ROAD_SEGMENT_LENGTH;
+      });
+
+      if (korathotaTempleStartGroup.position.z < 95) korathotaTempleStartGroup.position.z += currentSpeed * delta;
+
+      roadsideDecorations.forEach(obj => {
+        obj.position.z += currentSpeed * delta;
+        if (obj.position.z > 25) obj.position.z = -220;
+      });
+
+      spawnDynamicWave(delta);
+
+      for (let i = activeObstacles.length - 1; i >= 0; i--) {
+        const obs = activeObstacles[i];
+        obs.position.z += (currentSpeed + (obs.userData.relativeSpeed || 0)) * delta;
+        if (obs.userData.isLaneSwitcher) {
+          obs.userData.switchTimer += delta;
+          if (obs.userData.switchTimer > 0.3) {
+            obs.position.x += (obs.userData.switchTargetLane - obs.position.x) * 6.5 * delta;
+          }
+        }
+        const dx = Math.abs(player.currentX - obs.position.x);
+        const dz = Math.abs(obs.position.z - playerGroup.position.z);
+
+        if (dx < 1.35 && dz < 1.9) {
+          if (player.isTurbo) {
+            sound.playCrash(); scene.remove(obs); activeObstacles.splice(i, 1); score += 450; continue;
+          }
+          if (obs.userData.needSlide && player.isSliding) continue;
+
+          isPlaying = false; sound.playCrash();
+          crashTitle.textContent = 'VEHICLE COLLISION!';
+          crashSubtitle.textContent = 'අනේ පව්! වාහනයක හැප්පුණා...';
+          finishRun();
+          return;
+        }
+        if (obs.position.z > 25) { scene.remove(obs); activeObstacles.splice(i, 1); }
+      }
+
+      for (let i = activePickups.length - 1; i >= 0; i--) {
+        const p = activePickups[i];
+        p.position.z += currentSpeed * delta;
+        p.rotation.y += 3.8 * delta;
+        if (Math.abs(player.currentX - p.position.x) < 1.4 && Math.abs(p.position.z - playerGroup.position.z) < 1.8) {
+          if (p.userData.type === 'thambili') {
+            sound.playThambili(); thambiliEnergy += 35;
+            if (thambiliEnergy >= MAX_THAMBILI) {
+              thambiliEnergy = MAX_THAMBILI; player.isTurbo = true; player.turboTimer = 5.5;
+              turboIndicator.classList.remove('hidden');
+            }
+          } else {
+            sound.playTeaChime(); teaLeaves++; hudTea.textContent = teaLeaves;
+          }
+          scene.remove(p); activePickups.splice(i, 1); continue;
+        }
+        if (p.position.z > 25) { scene.remove(p); activePickups.splice(i, 1); }
+      }
+
+      camera.position.x = player.currentX * (isPortrait ? 0.32 : 0.42);
+      camera.position.y = targetCameraY;
+      camera.position.z = targetCameraZ;
+      camera.lookAt(player.currentX * 0.15, 1.85, -14);
+      renderer.render(scene, camera);
+    }
+
+    function finishRun() {
+      if (distanceKm > highDistance) {
+        highDistance = distanceKm;
+        localStorage.setItem('colombo_rush_high', highDistance.toString());
+      }
+      finalDist.textContent = distanceKm.toFixed(1) + ' km';
+      finalTea.textContent = teaLeaves;
+      finalScore.textContent = score;
+      bestDist.textContent = highDistance.toFixed(1) + ' km';
+      gameOverScreen.classList.remove('hidden');
+    }
+
+    function launchGame() {
+      sound.init();
+      distanceKm = 0; score = 0; teaLeaves = 0; thambiliEnergy = 0;
+      currentSpeed = baseRunSpeed; introTimer = 0; victoryTimer = 0;
+      isCinematicIntro = true; isVictoryTransition = false;
+      player.reset();
+      korathotaTempleStartGroup.position.set(0, 0, 18);
+      lotusTowerGroup.position.set(0, 0, -440);
+      activeObstacles.forEach(o => scene.remove(o)); activeObstacles.length = 0;
+      activePickups.forEach(p => scene.remove(p)); activePickups.length = 0;
+      startScreen.classList.add('hidden');
+      gameOverScreen.classList.add('hidden');
+      victoryScreen.classList.add('hidden');
+      countdownOverlay.classList.remove('hidden');
+      sound.playBeep(false);
+      isPlaying = false; isPaused = false;
+    }
+
+    bindTouchAction('startGameBtn', launchGame);
+    bindTouchAction('restartGameBtn', launchGame);
+    bindTouchAction('victoryRestartBtn', launchGame);
+
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
