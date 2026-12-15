@@ -26,6 +26,12 @@ const SITE_CONFIG = {
             status: "live"
         },
         {
+            title: "🏰 Kotte Siege 3D: Royal Clash",
+            description: "Command 3D Swordsmen, Archers, Fire Kegs, and War Elephants to conquer ancient Sri Lankan fortresses!",
+            link: "games/kotte-siege.html",
+            status: "live"
+        },
+        {
             title: "🚀 Next Creation",
             description: "Another 3D browser game is currently in development at NexusBKV Labs. Stay tuned for the launch!",
             link: "#",
