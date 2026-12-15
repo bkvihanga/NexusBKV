@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kotte Siege 3D: Royal Clash | NexusBKV</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;height:100dvh;overflow:hidden;background:#09131e;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+/* Top HUD */
+#hud-top{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:none;justify-content:space-between;align-items:flex-start;z-index:10;pointer-events:none;gap:8px}
+body.playing #hud-top{display:flex}
+.pill-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{background:rgba(10,18,30,.78);border:1px solid rgba(255,195,90,.4);backdrop-filter:blur(8px);padding:5px 11px;border-radius:14px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.pill b{color:#ffd166;font-variant-numeric:tabular-nums}
+.pill.dest b{color:#5ee7d6}
+.pill.time b{color:#ff8a65}
+.hud-btns{display:flex;gap:6px;pointer-events:auto}
+.ibtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,18,30,.82);color:#fff;font-size:16px;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.ibtn:active{transform:scale(.92)}
+
+/* Destruction Progress */
+#prog-wrap{position:fixed;top:max(54px,calc(env(safe-area-inset-top) + 46px));left:50%;transform:translateX(-50%);width:min(250px,62vw);display:none;flex-direction:column;align-items:center;z-index:9;pointer-events:none}
+body.playing #prog-wrap{display:flex}
+.stars-row{display:flex;gap:14px;font-size:16px;margin-bottom:3px;filter:drop-shadow(0 2px 4px #000)}
+.stars-row span{opacity:.25;transition:.3s;transform:scale(.85)}
+.stars-row span.on{opacity:1;transform:scale(1.15)}
+.pbar{width:100%;height:8px;background:rgba(0,0,0,.65);border-radius:6px;border:1px solid rgba(255,255,255,.25);overflow:hidden}
+.pbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ff8a3d,#ffd166,#5ee7d6);transition:width .2s}
+
+/* Bottom Deck */
+#deck{position:fixed;bottom:0;left:0;right:0;padding:8px max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(8,14,24,0),rgba(8,14,24,.94) 26%);display:none;flex-direction:column;align-items:center;gap:7px;z-index:12}
+body.playing #deck{display:flex}
+.elixir-wrap{width:min(480px,94vw);display:flex;align-items:center;gap:8px}
+.el-badge{background:linear-gradient(135deg,#c77dff,#7b2cbf);padding:3px 10px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:0 0 12px rgba(199,125,255,.45)}
+.el-bar{flex:1;height:11px;background:rgba(15,23,42,.88);border-radius:8px;border:1px solid rgba(199,125,255,.45);overflow:hidden}
+.el-bar i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#9d4edd,#e0aaff);transition:width .08s linear}
+.cards-row{display:flex;gap:6px;justify-content:center;width:100%;max-width:540px;overflow-x:auto;padding:2px}
+.tcard{flex:1;min-width:54px;max-width:82px;background:rgba(16,26,44,.92);border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 4px;text-align:center;cursor:pointer;position:relative;transition:transform .12s,border-color .15s,opacity .15s}
+.tcard.sel{border-color:#ffd166;transform:translateY(-5px);background:rgba(255,183,77,.2);box-shadow:0 6px 16px rgba(255,183,77,.35)}
+.tcard.dim{opacity:.48}
+.tcard .ico{font-size:21px;line-height:1.15}
+.tcard .nm{font-size:10px;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tcard .cost{margin-top:3px;display:inline-block;background:#7b2cbf;color:#fff;font-size:10px;font-weight:800;padding:1px 7px;border-radius:8px}
+.tcard .lvl{position:absolute;top:3px;right:4px;font-size:9px;font-weight:800;color:#5ee7d6}
+
+#hint-banner{position:fixed;bottom:118px;left:50%;transform:translateX(-50%);background:rgba(10,18,30,.78);border:1px solid rgba(94,231,214,.35);color:#bff;font-size:11px;padding:4px 12px;border-radius:14px;pointer-events:none;z-index:8;white-space:nowrap;display:none}
+body.playing #hint-banner{display:block}
+
+/* Overlays */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:radial-gradient(ellipse at 50% 25%,rgba(255,145,55,.2),rgba(5,10,20,.88) 72%);padding:14px;overflow-y:auto;touch-action:pan-y}
+.ov.on{display:flex}
+.panel{width:min(620px,100%);margin:auto;background:rgba(11,19,34,.85);border:1px solid rgba(255,190,100,.35);border-radius:20px;padding:20px 16px;text-align:center;backdrop-filter:blur(12px);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.title{font-size:clamp(26px,6.8vw,42px);font-weight:900;letter-spacing:.04em;line-height:1.05;background:linear-gradient(180deg,#ffe6a7,#ff9442 60%,#d64045);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{font-size:11px;letter-spacing:.26em;color:#5ee7d6;margin:6px 0 14px;font-weight:700}
+.res-bar{display:flex;justify-content:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.res-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);padding:6px 14px;border-radius:12px;font-size:11px;color:#9fb4c8}
+.res-box b{display:block;font-size:20px;color:#ffd166}
+
+.stage-box{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-bottom:14px}
+.stage-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.s-arrow{width:38px;height:38px;border-radius:50%;border:1px solid #ffd166;background:rgba(255,209,102,.15);color:#ffd166;font-size:18px;font-weight:800;cursor:pointer}
+.s-arrow:disabled{opacity:.3;cursor:not-allowed}
+.s-info h3{font-size:17px;color:#fff}
+.s-info p{font-size:12px;color:#9fb4c8;margin-top:2px}
+
+.upg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;max-height:36dvh;overflow-y:auto;margin:10px 0 14px;padding:2px;touch-action:pan-y}
+.ucard{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ucard .uico{font-size:24px}
+.ucard b{font-size:13px;color:#fff}
+.ucard small{font-size:10px;color:#9fb4c8;min-height:26px;line-height:1.3}
+.ubtn{width:100%;margin-top:4px;padding:6px;border:0;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;background:linear-gradient(90deg,#ff8a3d,#ffd166);color:#231000}
+.ubtn:disabled{background:rgba(255,255,255,.1);color:#64748b;cursor:not-allowed}
+
+.btn{display:inline-block;margin:4px;padding:12px 26px;border-radius:26px;border:0;background:linear-gradient(90deg,#ff8a3d,#ffd166);color:#231000;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;box-shadow:0 6px 20px rgba(255,138,61,.35)}
+.btn:active{transform:scale(.96)}
+.btn.alt{background:rgba(255,255,255,.07);border:1px solid #5ee7d6;color:#bff;font-size:13px;padding:10px 18px;box-shadow:none}
+.cr{margin-top:12px;font-size:11px;color:#ffd9a0;opacity:.85}
+</style>
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+
+<!-- Battle HUD -->
+<div id="hud-top">
+  <div class="pill-group">
+    <div class="pill">🏰 <span id="hud-stage">Stage 1</span></div>
+    <div class="pill dest">💥 <b id="hud-pct">0%</b></div>
+    <div class="pill">🪙 <b id="hud-gold">0</b></div>
+    <div class="pill time">⏱ <b id="hud-time">90s</b></div>
+  </div>
+  <div class="hud-btns">
+    <button class="ibtn" id="btn-cam" title="Toggle Camera Angle">🎥</button>
+    <button class="ibtn" id="btn-snd" title="Sound">🔊</button>
+    <button class="ibtn" id="btn-pause" title="Pause">⏸</button>
+  </div>
+</div>
+
+<div id="prog-wrap">
+  <div class="stars-row"><span id="st1">⭐</span><span id="st2">⭐</span><span id="st3">⭐</span></div>
+  <div class="pbar"><i id="prog-fill"></i></div>
+</div>
+
+<div id="hint-banner">Tap on the southern green courtyard to deploy troops!</div>
+
+<div id="deck">
+  <div class="elixir-wrap">
+    <div class="el-badge">⚡ WAR ENERGY: <span id="el-num">6</span>/10</div>
+    <div class="el-bar"><i id="el-fill"></i></div>
+  </div>
+  <div class="cards-row" id="cards-row"></div>
+</div>
+
+<!-- Start / Kingdom Menu -->
+<div id="ov-menu" class="ov on">
+  <div class="panel">
+    <div class="title">KOTTE SIEGE 3D</div>
+    <div class="subtitle">ROYAL CLASH · 3D FORTRESS STRATEGY</div>
+
+    <div class="res-bar">
+      <div class="res-box">🪙 ROYAL GOLD<b id="m-gold">0</b></div>
+      <div class="res-box">⭐ TOTAL STARS<b id="m-stars">0</b></div>
+      <div class="res-box">🏆 WAR SCORE<b id="m-score">0</b></div>
+    </div>
+
+    <div class="stage-box">
+      <div class="stage-nav">
+        <button class="s-arrow" id="prev-stage">◀</button>
+        <div class="s-info">
+          <h3 id="st-title">Stage 1: Kelani Outpost</h3>
+          <p id="st-desc">Loot Reward: 🪙 220 · Best: ☆☆☆</p>
+        </div>
+        <button class="s-arrow" id="next-stage">▶</button>
+      </div>
+    </div>
+
+    <div style="font-size:12px;font-weight:700;color:#5ee7d6;text-align:left;margin-left:4px">⚔️ ROYAL ARMORY (UPGRADE 3D UNITS & SPELLS)</div>
+    <div class="upg-grid" id="upg-grid"></div>
+
+    <div>
+      <button class="btn" id="btn-attack">⚔️ ATTACK 3D FORTRESS</button>
+      <a class="btn alt" href="../index.html">Back to NexusBKV</a>
+    </div>
+    <div class="cr">Created by Vihanga Ashinsa · NexusBKV 3D Arcade</div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div id="ov-pause" class="ov">
+  <div class="panel" style="max-width:400px">
+    <div class="title" style="font-size:32px">BATTLE PAUSED</div>
+    <p style="color:#9fb4c8;font-size:13px;margin:10px 0 18px">Command your 3D forces wisely.</p>
+    <button class="btn" id="btn-resume">▶ Resume</button>
+    <button class="btn alt" id="btn-surrender">🏳 Retreat</button>
+    <a class="btn alt" href="../index.html">Back to NexusBKV</a>
+  </div>
+</div>
+
+<!-- Result Overlay -->
+<div id="ov-over" class="ov">
+  <div class="panel" style="max-width:460px">
+    <div class="title" id="res-title">VICTORY!</div>
+    <div id="res-stars" style="font-size:34px;margin:8px 0;letter-spacing:6px">⭐⭐⭐</div>
+    <p id="res-sub" style="color:#cbd5e1;font-size:14px;margin-bottom:14px">Fortress Destroyed: 100%</p>
+    <div class="res-bar">
+      <div class="res-box">🪙 GOLD LOOTED<b id="res-gold">+250</b></div>
+      <div class="res-box">🏆 WAR POINTS<b id="res-pts">+500</b></div>
+    </div>
+    <button class="btn" id="btn-next-battle">⚔️ Next Battle</button>
+    <button class="btn alt" id="btn-home">🏰 Kingdom Menu</button>
+    <a class="btn alt" href="../index.html">Back to NexusBKV</a>
+    <div class="cr">Created by Vihanga Ashinsa · NexusBKV 3D Arcade</div>
+  </div>
+</div>
+
+<!-- Three.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* ---------- Save & Cloud Sync ---------- */
+const SAVE_KEY='nexus_kotte_siege_3d_v1';
+let save={
+  gold:300,
+  highScore:0,
+  unlockedStage:1,
+  stageStars:{},
+  levels:{swordsman:1,archer:1,bomber:1,elephant:1,fireball:1,lightning:1}
+};
+try{
+  const raw=JSON.parse(localStorage.getItem(SAVE_KEY));
+  if(raw&&typeof raw==='object'){
+    save=Object.assign(save,raw);
+    save.levels=Object.assign({swordsman:1,archer:1,bomber:1,elephant:1,fireball:1,lightning:1},raw.levels||{});
+  }
+}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+function syncCloud(){
+  try{
+    const fn=window.syncGameScore||(window.parent&&window.parent.syncGameScore);
+    if(typeof fn==='function')fn('kotte_siege',save.highScore);
+  }catch(e){}
+}
+addEventListener('nexus:auth-ready',e=>{
+  const cloud=Number(e.detail?.scores?.kotte_siege)||0;
+  if(cloud>save.highScore){save.highScore=cloud;persist();renderMenu()}
+});
+
+/* ---------- Web Audio ---------- */
+let AC=null,sndOn=true;
+function initAudio(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended')AC.resume()}
+function beep(f1,f2,dur,type='triangle',vol=.12){
+  if(!sndOn||!AC)return;
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(28,f2),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02);
+}
+const sfx={
+  deploy(){beep(320,560,.12,'sine',.14)},
+  hit(){beep(190,85,.08,'square',.07)},
+  cannon(){beep(140,38,.26,'sawtooth',.16)},
+  boom(){beep(105,26,.48,'sawtooth',.22)},
+  zap(){beep(980,210,.24,'sawtooth',.15)},
+  win(){beep(440,660,.18,'triangle',.16);setTimeout(()=>beep(554,880,.28,'triangle',.16),150)}
+};
+$('btn-snd').onclick=()=>{initAudio();sndOn=!sndOn;$('btn-snd').textContent=sndOn?'🔊':'🔇'};
+
+/* ---------- Units & Stages ---------- */
+const UNITS=[
+  {id:'swordsman',name:'Swordsman',ico:'🗡️',cost:2,type:'troop',hp:145,dmg:30,spd:4.4,rng:1.7,rate:.75,pref:'any',col:0xff9f1c,desc:'Fast armored warrior with steel blade.'},
+  {id:'archer',name:'Archer',ico:'🏹',cost:3,type:'troop',hp:90,dmg:25,spd:4.0,rng:9.5,rate:.88,pref:'any',col:0x2ec4b6,desc:'Longbow archer. Fires arrows over walls.'},
+  {id:'bomber',name:'Fire Keg',ico:'💣',cost:3,type:'troop',hp:95,dmg:280,spd:5.6,rng:1.6,rate:1,pref:'wall',col:0xff595e,desc:'Sprints to stone walls and detonates.'},
+  {id:'elephant',name:'War Elephant',ico:'🐘',cost:5,type:'troop',hp:650,dmg:62,spd:2.6,rng:2.2,rate:1.2,pref:'def',col:0x8ecae6,desc:'Heavy tusked beast. Crushes defenses first.'},
+  {id:'fireball',name:'Fireball',ico:'🔥',cost:4,type:'spell',dmg:220,rad:5.5,col:0xff6b35,desc:'Blazing meteor blast on target area.'},
+  {id:'lightning',name:'Lightning',ico:'⚡',cost:3,type:'spell',dmg:270,rad:3.2,col:0x00f5d4,desc:'Strikes a tower and stuns it for 3s.'}
+];
+function statFor(u){
+  const lv=save.levels[u.id]||1,mult=1+(lv-1)*0.22;
+  return{lv,hp:Math.round((u.hp||0)*mult),dmg:Math.round(u.dmg*mult),upCost:lv*150};
+}
+
+const STAGES=[
+  {name:'Stage 1: Kelani Outpost',reward:220,towers:2,walls:5,hpM:0.85},
+  {name:'Stage 2: Kotte Gatehouse',reward:320,towers:3,walls:7,hpM:1.0},
+  {name:'Stage 3: Diyawanna Bastion',reward:450,towers:4,walls:9,hpM:1.18},
+  {name:'Stage 4: Elephant Rampart',reward:600,towers:5,walls:11,hpM:1.38},
+  {name:'Stage 5: Thunder Citadel',reward:800,towers:6,walls:13,hpM:1.6},
+  {name:'Stage 6: Royal Inner Keep',reward:1050,towers:7,walls:15,hpM:1.85},
+  {name:'Stage 7: Golden Garrison',reward:1350,towers:8,walls:17,hpM:2.15},
+  {name:'Stage 8: Fortress of Lions',reward:1700,towers:9,walls:19,hpM:2.5}
+];
+let selStage=1;
+
+/* ---------- Three.js 3D Scene Setup ---------- */
+const canvas=$('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0d1b2a);
+scene.fog=new THREE.FogExp2(0x0d1b2a,0.011);
+
+const camera=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,0.5,180);
+let camMode=0; // 0 = Tactical Isometric, 1 = Low Dramatic Angle
+function setCamTarget(){
+  if(camMode===0){
+    camera.position.set(0,36,34);
+    camera.lookAt(0,0,2);
+  }else{
+    camera.position.set(0,22,38);
+    camera.lookAt(0,1,-2);
+  }
+}
+setCamTarget();
+$('btn-cam').onclick=()=>{camMode=(camMode+1)%2;setCamTarget()};
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+// Lights
+const hemi=new THREE.HemisphereLight(0xffe8c2,0x1b3b2b,0.75);
+scene.add(hemi);
+
+const sun=new THREE.DirectionalLight(0xffdfb0,1.25);
+sun.position.set(22,38,24);
+sun.castShadow=true;
+sun.shadow.mapSize.width=1024;
+sun.shadow.mapSize.height=1024;
+sun.shadow.camera.near=5;
+sun.shadow.camera.far=95;
+const d=28;
+sun.shadow.camera.left=-d;sun.shadow.camera.right=d;
+sun.shadow.camera.top=d;sun.shadow.camera.bottom=-d;
+scene.add(sun);
+
+// Build 3D Battlefield Terrain & Environment
+const worldGroup=new THREE.Group();
+scene.add(worldGroup);
+
+// Grass Arena Platform (34 x 46 units)
+const groundGeo=new THREE.BoxGeometry(34,1.2,46);
+const groundMat=new THREE.MeshStandardMaterial({color:0x346b2c,roughness:0.85});
+const groundMesh=new THREE.Mesh(groundGeo,groundMat);
+groundMesh.position.y=-0.6;
+groundMesh.receiveShadow=true;
+worldGroup.add(groundMesh);
+
+// Checkerboard Grass Tiles for 3D Depth
+const tileGeo=new THREE.PlaneGeometry(3.2,3.2);
+const tileMatA=new THREE.MeshStandardMaterial({color:0x3d7a33,roughness:0.9});
+const tileMatB=new THREE.MeshStandardMaterial({color:0x2e5e26,roughness:0.9});
+for(let gx=-4;gx<=4;gx++){
+  for(let gz=-6;gz<=6;gz++){
+    const tm=new THREE.Mesh(tileGeo,(gx+gz)%2===0?tileMatA:tileMatB);
+    tm.rotation.x=-Math.PI/2;
+    tm.position.set(gx*3.4,0.02,gz*3.3);
+    tm.receiveShadow=true;
+    worldGroup.add(tm);
+  }
+}
+
+// Surrounding Moat Water
+const waterGeo=new THREE.PlaneGeometry(140,140);
+const waterMat=new THREE.MeshStandardMaterial({color:0x0f3b57,roughness:0.25,metalness:0.4});
+const waterMesh=new THREE.Mesh(waterGeo,waterMat);
+waterMesh.rotation.x=-Math.PI/2;
+waterMesh.position.y=-0.8;
+worldGroup.add(waterMesh);
+
+// Stone Border Curbs
+const borderMat=new THREE.MeshStandardMaterial({color:0x5c677d,roughness:0.7});
+[[0,-23.2,35,0.8],[0,23.2,35,0.8],[-17.2,0,0.8,47],[17.2,0,0.8,47]].forEach(b=>{
+  const m=new THREE.Mesh(new THREE.BoxGeometry(b[2],0.9,b[3]),borderMat);
+  m.position.set(b[0],0.2,b[1]);m.castShadow=true;m.receiveShadow=true;
+  worldGroup.add(m);
+});
+
+// Deploy Zone Line (at Z = 5)
+const lineGeo=new THREE.PlaneGeometry(33,0.35);
+const lineMat=new THREE.MeshBasicMaterial({color:0xff595e,transparent:true,opacity:0.75});
+const deployLine=new THREE.Mesh(lineGeo,lineMat);
+deployLine.rotation.x=-Math.PI/2;
+deployLine.position.set(0,0.05,5);
+worldGroup.add(deployLine);
+
+// Decorative 3D Coconut Palms around Perimeter
+function addPalmTree(x,z){
+  const g=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.38,4.2,7),new THREE.MeshStandardMaterial({color:0x6f4e37}));
+  trunk.position.y=2.1;trunk.rotation.z=rnd(-0.12,0.12);trunk.castShadow=true;
+  g.add(trunk);
+  const leafMat=new THREE.MeshStandardMaterial({color:0x2d8a3e,roughness:0.7});
+  for(let i=0;i<6;i++){
+    const leaf=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.12,2.4),leafMat);
+    leaf.position.set(0,4.1,0);
+    leaf.rotation.y=(i/6)*Math.PI*2;
+    leaf.rotation.x=0.45;
+    leaf.translateZ(1.0);
+    leaf.castShadow=true;
+    g.add(leaf);
+  }
+  g.position.set(x,0,z);
+  worldGroup.add(g);
+}
+[[-15.5,-19],[15.5,-19],[-15.5,0],[15.5,0],[-15.5,19],[15.5,19]].forEach(p=>addPalmTree(p[0],p[1]));
+
+/* ---------- 3D Model Builders ---------- */
+function createHealthBarMesh(){
+  const bg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.28),new THREE.MeshBasicMaterial({color:0x111111}));
+  const fg=new THREE.Mesh(new THREE.PlaneGeometry(2.3,0.2),new THREE.MeshBasicMaterial({color:0x5ee7d6}));
+  fg.position.z=0.01;
+  const grp=new THREE.Group();
+  grp.add(bg);grp.add(fg);
+  grp.userData.fg=fg;
+  return grp;
+}
+
+function makeBuildingMesh(type){
+  const g=new THREE.Group();
+  if(type==='palace'){
+    // Multi-tier Royal Kandyan/Kotte Palace
+    const base=new THREE.Mesh(new THREE.BoxGeometry(4.6,2.2,4.6),new THREE.MeshStandardMaterial({color:0xd97706,roughness:0.5}));
+    base.position.y=1.1;base.castShadow=true;base.receiveShadow=true;g.add(base);
+    const mid=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,3.2),new THREE.MeshStandardMaterial({color:0xf59e0b,roughness:0.4}));
+    mid.position.y=3.0;mid.castShadow=true;g.add(mid);
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(2.8,2.2,4),new THREE.MeshStandardMaterial({color:0xb91c1c,roughness:0.4}));
+    roof.position.y=4.8;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);
+    const spire=new THREE.Mesh(new THREE.ConeGeometry(0.35,1.2,8),new THREE.MeshStandardMaterial({color:0xffd166,metalness:0.7,roughness:0.2}));
+    spire.position.y=6.3;g.add(spire);
+  }else if(type==='vault'){
+    const box=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.6,2.0,8),new THREE.MeshStandardMaterial({color:0xb45309,roughness:0.4}));
+    box.position.y=1.0;box.castShadow=true;g.add(box);
+    const gold=new THREE.Mesh(new THREE.SphereGeometry(1.1,10,8),new THREE.MeshStandardMaterial({color:0xffd166,metalness:0.6,roughness:0.25}));
+    gold.position.y=2.0;g.add(gold);
+  }else if(type==='wall'){
+    const w=new THREE.Mesh(new THREE.BoxGeometry(1.75,1.6,1.1),new THREE.MeshStandardMaterial({color:0x8d99ae,roughness:0.8}));
+    w.position.y=0.8;w.castShadow=true;w.receiveShadow=true;g.add(w);
+    const top=new THREE.Mesh(new THREE.BoxGeometry(1.85,0.3,1.2),new THREE.MeshStandardMaterial({color:0xedf2f4}));
+    top.position.y=1.65;g.add(top);
+  }else if(type==='cannon'){
+    const ped=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.5,1.3,10),new THREE.MeshStandardMaterial({color:0x475569}));
+    ped.position.y=0.65;ped.castShadow=true;g.add(ped);
+    const turret=new THREE.Group();turret.position.y=1.5;
+    const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.55,2.2,10),new THREE.MeshStandardMaterial({color:0x1e293b,metalness:0.7,roughness:0.3}));
+    barrel.rotation.x=Math.PI/2;barrel.position.z=0.7;barrel.castShadow=true;
+    turret.add(barrel);g.add(turret);
+    g.userData.turret=turret;
+  }else if(type==='archer'){
+    const twr=new THREE.Mesh(new THREE.BoxGeometry(1.8,3.6,1.8),new THREE.MeshStandardMaterial({color:0x0f766e,roughness:0.6}));
+    twr.position.y=1.8;twr.castShadow=true;g.add(twr);
+    const cap=new THREE.Mesh(new THREE.ConeGeometry(1.6,1.3,4),new THREE.MeshStandardMaterial({color:0x115e59}));
+    cap.position.y=4.2;cap.rotation.y=Math.PI/4;g.add(cap);
+  }else if(type==='lightning'){
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.5,2.6,6),new THREE.MeshStandardMaterial({color:0x312e81}));
+    base.position.y=1.3;base.castShadow=true;g.add(base);
+    const orb=new THREE.Mesh(new THREE.OctahedronGeometry(0.85),new THREE.MeshStandardMaterial({color:0x00f5d4,emissive:0x00bbf9,emissiveIntensity:0.8}));
+    orb.position.y=3.3;g.add(orb);
+    g.userData.orb=orb;
+  }
+  const hb=createHealthBarMesh();
+  hb.position.y=type==='palace'?7.2:type==='wall'?2.4:4.8;
+  hb.visible=false;
+  g.add(hb);
+  g.userData.hb=hb;
+  return g;
+}
+
+function makeTroopMesh(id,col){
+  const g=new THREE.Group();
+  if(id==='elephant'){
+    const body=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.5,2.4),new THREE.MeshStandardMaterial({color:0x64748b,roughness:0.7}));
+    body.position.y=1.25;body.castShadow=true;g.add(body);
+    const head=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.1),new THREE.MeshStandardMaterial({color:0x64748b}));
+    head.position.set(0,1.5,1.4);head.castShadow=true;g.add(head);
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.14,1.3,6),new THREE.MeshStandardMaterial({color:0x475569}));
+    trunk.position.set(0,0.9,2.0);trunk.rotation.x=-0.35;g.add(trunk);
+    // Ivory Tusks
+    [-0.4,0.4].forEach(tx=>{
+      const tusk=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.9,6),new THREE.MeshBasicMaterial({color:0xffffff}));
+      tusk.position.set(tx,1.1,2.0);tusk.rotation.x=Math.PI/2.5;g.add(tusk);
+    });
+    // Royal Cloth Blanket
+    const cloth=new THREE.Mesh(new THREE.BoxGeometry(1.82,0.7,1.4),new THREE.MeshStandardMaterial({color:0xd97706}));
+    cloth.position.y=1.65;g.add(cloth);
+  }else if(id==='bomber'){
+    const keg=new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.65,1.3,10),new THREE.MeshStandardMaterial({color:0xb91c1c,roughness:0.5}));
+    keg.rotation.z=Math.PI/2;keg.position.y=0.7;keg.castShadow=true;g.add(keg);
+    const fuse=new THREE.Mesh(new THREE.SphereGeometry(0.22),new THREE.MeshBasicMaterial({color:0xffd166}));
+    fuse.position.set(0,1.4,0);g.add(fuse);
+  }else{
+    // Swordsman or Archer 3D Soldier
+    const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.48,1.15,8),new THREE.MeshStandardMaterial({color:col,roughness:0.5}));
+    torso.position.y=0.8;torso.castShadow=true;g.add(torso);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(0.36,8,8),new THREE.MeshStandardMaterial({color:0xfde68a}));
+    head.position.y=1.65;head.castShadow=true;g.add(head);
+    if(id==='swordsman'){
+      const sword=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.14,1.2),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:0.8}));
+      sword.position.set(0.55,0.9,0.5);g.add(sword);
+    }else{
+      const bow=new THREE.Mesh(new THREE.TorusGeometry(0.55,0.06,6,12,Math.PI),new THREE.MeshStandardMaterial({color:0x92400e}));
+      bow.position.set(0.45,1.0,0.3);bow.rotation.y=Math.PI/2;g.add(bow);
+    }
+  }
+  const hb=createHealthBarMesh();
+  hb.scale.setScalar(0.65);
+  hb.position.y=id==='elephant'?2.9:2.3;
+  hb.visible=false;
+  g.add(hb);
+  g.userData.hb=hb;
+  return g;
+}
+
+/* ---------- Game State & Entities ---------- */
+const dynamicGroup=new THREE.Group();
+scene.add(dynamicGroup);
+
+let state='menu',paused=false,elixir=6,timer=90,selectedUnit='swordsman';
+let buildings=[],troops=[],projs=[],particles=[],rings=[],shake=0,battleGold=0,totalHp=1,curStageObj=STAGES[0];
+
+function clearEntities(){
+  while(dynamicGroup.children.length)dynamicGroup.remove(dynamicGroup.children[0]);
+  buildings=[];troops=[];projs=[];particles=[];rings=[];
+}
+
+function buildFortress(stageIdx){
+  clearEntities();
+  const st=STAGES[stageIdx-1]||STAGES[STAGES.length-1];
+  curStageObj=st;
+  const m=st.hpM;
+
+  function addB(obj){
+    obj.mesh=makeBuildingMesh(obj.type);
+    obj.mesh.position.set(obj.x,0,obj.z);
+    dynamicGroup.add(obj.mesh);
+    buildings.push(obj);
+  }
+
+  // Royal Palace
+  addB({type:'palace',x:0,z:-12,r:2.6,hp:Math.round(1000*m),maxHp:Math.round(1000*m),isDef:false,isWall:false});
+  // Gold Vaults
+  addB({type:'vault',x:-5.2,z:-13,r:1.6,hp:Math.round(350*m),maxHp:Math.round(350*m),isDef:false,isWall:false});
+  addB({type:'vault',x:5.2,z:-13,r:1.6,hp:Math.round(350*m),maxHp:Math.round(350*m),isDef:false,isWall:false});
+
+  // Defense Towers
+  const tTypes=['cannon','archer','lightning'];
+  for(let i=0;i<st.towers;i++){
+    const frac=st.towers===1?0.5:i/(st.towers-1);
+    const ang=Math.PI*0.14 + frac*Math.PI*0.72;
+    const rad=i%2===0?7.2:10.2;
+    const tx=Math.cos(ang)*rad*1.2;
+    const tz=-12+Math.sin(ang)*rad*0.95;
+    const tt=tTypes[i%tTypes.length];
+    const stats=tt==='cannon'?{hp:440,dmg:40,rng:10.5,rate:1.35}:tt==='archer'?{hp:350,dmg:26,rng:13.0,rate:.85}:{hp:400,dmg:54,rng:9.5,rate:1.55};
+    addB({
+      type:tt,x:tx,z:tz,r:1.6,
+      hp:Math.round(stats.hp*m),maxHp:Math.round(stats.hp*m),
+      dmg:Math.round(stats.dmg*m),rng:stats.rng,rate:stats.rate,
+      isDef:true,isWall:false,cd:rnd(.3,1),stun:0
+    });
+  }
+
+  // Front Wall Line
+  for(let i=0;i<st.walls;i++){
+    const f=(i/(st.walls-1))-0.5;
+    const wx=f*26;
+    const wz=1.2-Math.abs(f)*3.2;
+    addB({type:'wall',x:wx,z:wz,r:1.1,hp:Math.round(360*m),maxHp:Math.round(360*m),isDef:false,isWall:true});
+  }
+
+  totalHp=buildings.reduce((s,b)=>s+(b.isWall?0:b.maxHp),0);
+}
+
+function destPercent(){
+  let rem=0;
+  for(const b of buildings)if(!b.isWall&&b.hp>0)rem+=b.hp;
+  return clamp(Math.round((1-rem/totalHp)*100),0,100);
+}
+
+/* ---------- 3D Raycasting & Deployment ---------- */
+const raycaster=new THREE.Raycaster();
+const pointerNDC=new THREE.Vector2();
+const groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+
+function spawnBurst(x,y,z,col,n=12,spd=6){
+  const geo=new THREE.BoxGeometry(0.28,0.28,0.28);
+  const mat=new THREE.MeshBasicMaterial({color:col});
+  for(let i=0;i<n;i++){
+    const m=new THREE.Mesh(geo,mat);
+    m.position.set(x,y,z);
+    dynamicGroup.add(m);
+    const a=rnd(0,Math.PI*2),s=rnd(1,spd);
+    particles.push({mesh:m,vx:Math.cos(a)*s,vy:rnd(2,spd*1.2),vz:Math.sin(a)*s,l:rnd(.3,.65)});
+  }
+}
+
+function spawnRing(x,z,maxR,col){
+  const m=new THREE.Mesh(new THREE.RingGeometry(0.4,maxR,24),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,transparent:true,opacity:0.8}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,0.12,z);
+  dynamicGroup.add(m);
+  rings.push({mesh:m,l:0.4,m:0.4});
+}
+
+function handleWorldClick(wx,wz){
+  if(state!=='play'||paused)return;
+  if(Math.abs(wx)>16.2||wz<-22||wz>22)return;
+  const u=UNITS.find(x=>x.id===selectedUnit);
+  if(!u)return;
+  if(elixir<u.cost){
+    $('hint-banner').textContent='Not enough War Energy!';
+    $('hint-banner').style.color='#ff8a65';
+    return;
+  }
+  const st=statFor(u);
+
+  if(u.type==='spell'){
+    elixir-=u.cost;
+    if(u.id==='fireball'){
+      sfx.boom();shake=0.6;
+      spawnRing(wx,wz,u.rad,0xff6b35);
+      spawnBurst(wx,1,wz,0xff9f1c,24,9);
+      for(const b of buildings){
+        if(b.hp>0&&Math.hypot(b.x-wx,b.z-wz)<=u.rad+b.r)damageBuilding(b,st.dmg);
+      }
+    }else{
+      sfx.zap();shake=0.45;
+      spawnRing(wx,wz,u.rad,0x00f5d4);
+      spawnBurst(wx,2,wz,0x00f5d4,18,8);
+      for(const b of buildings){
+        if(b.hp>0&&Math.hypot(b.x-wx,b.z-wz)<=u.rad+b.r){
+          damageBuilding(b,st.dmg);
+          if(b.isDef)b.stun=3.0;
+        }
+      }
+    }
+    updDeckUI();
+    return;
+  }
+
+  // Deploy Zone check (Z >= 5)
+  if(wz<5){
+    $('hint-banner').textContent='Tap below the red line to deploy troops!';
+    $('hint-banner').style.color='#ff8a65';
+    return;
+  }
+
+  elixir-=u.cost;
+  sfx.deploy();
+  const mesh=makeTroopMesh(u.id,u.col);
+  mesh.position.set(wx,0,wz);
+  dynamicGroup.add(mesh);
+
+  troops.push({
+    id:u.id,mesh,x:wx,z:wz,
+    hp:st.hp,maxHp:st.hp,dmg:st.dmg,
+    spd:u.spd,rng:u.rng,rate:u.rate,pref:u.pref,
+    cd:0,bob:rnd(0,6)
+  });
+  spawnBurst(wx,0.5,wz,u.col,7,3.5);
+  $('hint-banner').textContent='Tap anywhere in the southern courtyard to deploy!';
+  $('hint-banner').style.color='#bff';
+  updDeckUI();
+}
+
+canvas.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  if(state!=='play'||paused)return;
+  pointerNDC.x=(e.clientX/innerWidth)*2-1;
+  pointerNDC.y=-(e.clientY/innerHeight)*2+1;
+  raycaster.setFromCamera(pointerNDC,camera);
+  const hit=new THREE.Vector3();
+  if(raycaster.ray.intersectPlane(groundPlane,hit)){
+    handleWorldClick(hit.x,hit.z);
+  }
+});
+
+/* ---------- Combat & Simulation ---------- */
+function updateHpBar(mesh,hp,maxHp){
+  const hb=mesh.userData.hb;
+  if(!hb)return;
+  hb.visible=hp>0&&hp<maxHp;
+  hb.lookAt(camera.position);
+  const ratio=clamp(hp/maxHp,0,1);
+  hb.userData.fg.scale.x=Math.max(0.01,ratio);
+}
+
+function damageBuilding(b,amt){
+  if(b.hp<=0)return;
+  b.hp=Math.max(0,b.hp-amt);
+  updateHpBar(b.mesh,b.hp,b.maxHp);
+  if(b.hp===0){
+    sfx.boom();
+    shake=Math.max(shake,b.type==='palace'?0.75:0.35);
+    spawnBurst(b.x,1.5,b.z,b.type==='palace'?0xffd166:0xff8a3d,b.type==='palace'?35:16,8);
+    // Flatten destroyed building into rubble
+    b.mesh.scale.set(1,0.18,1);
+    b.mesh.userData.hb.visible=false;
+    if(!b.isWall)battleGold+=b.type==='palace'?80:25;
+  }
+}
+
+function findTarget(t){
+  let pool=buildings.filter(b=>b.hp>0);
+  if(t.pref==='def'){
+    const defs=pool.filter(b=>b.isDef);
+    if(defs.length)pool=defs;
+  }else if(t.pref==='wall'){
+    const walls=pool.filter(b=>b.isWall);
+    if(walls.length)pool=walls;
+  }else{
+    const nonWalls=pool.filter(b=>!b.isWall);
+    if(nonWalls.length)pool=nonWalls;
+  }
+  let best=null,bd=1e9;
+  for(const b of pool){
+    const d=Math.hypot(b.x-t.x,b.z-t.z)-b.r;
+    if(d<bd){bd=d;best=b;}
+  }
+  if(best&&t.rng<3&&!best.isWall){
+    for(const w of buildings){
+      if(w.isWall&&w.hp>0){
+        const dw=Math.hypot(w.x-t.x,w.z-t.z)-w.r;
+        if(dw<1.8)return w;
+      }
+    }
+  }
+  return best;
+}
+
+function spawnProj(x,y,z,tgt,dmg,spd,col,fromPlayer){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(0.28,6,6),new THREE.MeshBasicMaterial({color:col}));
+  m.position.set(x,y,z);
+  dynamicGroup.add(m);
+  projs.push({mesh:m,x,y,z,tx:tgt.x,tz:tgt.z,tgt,dmg,spd,col,fromPlayer});
+}
+
+function update(dt){
+  if(state!=='play'||paused)return;
+  timer-=dt;
+  elixir=Math.min(10,elixir+dt*0.95);
+
+  // Troops
+  for(let i=troops.length-1;i>=0;i--){
+    const t=troops[i];
+    if(t.hp<=0){
+      dynamicGroup.remove(t.mesh);
+      troops.splice(i,1);
+      continue;
+    }
+    t.bob+=dt*11;
+    t.cd=Math.max(0,t.cd-dt);
+    const tgt=findTarget(t);
+    if(!tgt)continue;
+    const dx=tgt.x-t.x,dz=tgt.z-t.z,dist=Math.hypot(dx,dz);
+    t.mesh.rotation.y=Math.atan2(dx,dz);
+
+    if(dist>t.rng+tgt.r){
+      t.x+=(dx/dist)*t.spd*dt;
+      t.z+=(dz/dist)*t.spd*dt;
+      t.mesh.position.set(t.x,Math.abs(Math.sin(t.bob))*0.18,t.z);
+    }else if(t.cd<=0){
+      t.cd=t.rate;
+      if(t.id==='bomber'){
+        damageBuilding(tgt,t.dmg);
+        t.hp=0;
+        spawnRing(t.x,t.z,3.2,0xff595e);
+      }else if(t.rng>4){
+        spawnProj(t.x,1.2,t.z,tgt,t.dmg,22,0x5ee7d6,true);
+      }else{
+        sfx.hit();
+        damageBuilding(tgt,t.dmg);
+        spawnBurst(tgt.x,1.2,tgt.z,0xffd166,4,3);
+      }
+    }
+    updateHpBar(t.mesh,t.hp,t.maxHp);
+  }
+
+  // Defense Towers
+  for(const b of buildings){
+    if(!b.isDef||b.hp<=0)continue;
+    if(b.mesh.userData.orb)b.mesh.userData.orb.rotation.y+=dt*3;
+    if(b.stun>0){b.stun-=dt;continue;}
+    b.cd=Math.max(0,b.cd-dt);
+    let near=null,nd=b.rng;
+    for(const t of troops){
+      if(t.hp<=0)continue;
+      const d=Math.hypot(t.x-b.x,t.z-b.z);
+      if(d<nd){nd=d;near=t;}
+    }
+    if(near){
+      if(b.mesh.userData.turret){
+        b.mesh.userData.turret.rotation.y=Math.atan2(near.x-b.x,near.z-b.z);
+      }
+      if(b.cd<=0){
+        b.cd=b.rate;
+        if(b.type==='cannon')sfx.cannon();
+        spawnProj(b.x,2.6,b.z,near,b.dmg,19,b.type==='lightning'?0x00f5d4:0xff595e,false);
+      }
+    }
+  }
+
+  // Projectiles
+  for(let i=projs.length-1;i>=0;i--){
+    const p=projs[i];
+    if(p.tgt&&p.tgt.hp>0){p.tx=p.tgt.x;p.tz=p.tgt.z;}
+    const dx=p.tx-p.x,dy=0.9-p.y,dz=p.tz-p.z,d=Math.hypot(dx,dy,dz);
+    if(d<0.8){
+      if(p.tgt&&p.tgt.hp>0){
+        if(p.fromPlayer)damageBuilding(p.tgt,p.dmg);
+        else{p.tgt.hp-=p.dmg;spawnBurst(p.tx,1,p.tz,p.col,4,3.5);}
+      }
+      dynamicGroup.remove(p.mesh);
+      projs.splice(i,1);
+    }else{
+      p.x+=(dx/d)*p.spd*dt;
+      p.y+=(dy/d)*p.spd*dt;
+      p.z+=(dz/d)*p.spd*dt;
+      p.mesh.position.set(p.x,p.y,p.z);
+    }
+  }
+
+  // 3D Particles & Rings
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];p.l-=dt;
+    if(p.l<=0){dynamicGroup.remove(p.mesh);particles.splice(i,1);continue;}
+    p.vy-=18*dt;
+    p.mesh.position.x+=p.vx*dt;
+    p.mesh.position.y=Math.max(0.1,p.mesh.position.y+p.vy*dt);
+    p.mesh.position.z+=p.vz*dt;
+    p.mesh.scale.setScalar(clamp(p.l*2,0.1,1));
+  }
+  for(let i=rings.length-1;i>=0;i--){
+    const r=rings[i];r.l-=dt;
+    if(r.l<=0){dynamicGroup.remove(r.mesh);rings.splice(i,1);continue;}
+    r.mesh.material.opacity=r.l/r.m;
+  }
+
+  // Camera Shake
+  if(shake>0){
+    shake=Math.max(0,shake-dt*2);
+    setCamTarget();
+    camera.position.x+=(Math.random()-.5)*shake;
+    camera.position.y+=(Math.random()-.5)*shake;
+  }
+
+  const pct=destPercent();
+  const palaceDead=buildings.find(b=>b.type==='palace')?.hp<=0;
+  updBattleHud(pct,palaceDead);
+
+  if(pct>=100||timer<=0)finishBattle(pct,palaceDead);
+}
+
+function finishBattle(pct,palaceDead){
+  if(state==='over')return;
+  state='over';
+  document.body.classList.remove('playing');
+  let stars=0;
+  if(pct>=50||palaceDead)stars++;
+  if(palaceDead&&pct>=65)stars++;
+  if(pct>=100)stars++;
+
+  const won=stars>=1;
+  const reward=won?Math.round(curStageObj.reward*(0.5+stars*0.25)+battleGold):Math.round(battleGold*0.5);
+  const pts=pct*10+stars*250;
+
+  save.gold+=reward;
+  save.highScore=Math.max(save.highScore,pts+(selStage*300));
+  if(won){
+    sfx.win();
+    save.stageStars[selStage]=Math.max(save.stageStars[selStage]||0,stars);
+    if(selStage===save.unlockedStage&&selStage<STAGES.length)save.unlockedStage++;
+  }
+  persist();
+  syncCloud();
+
+  $('res-title').textContent=won?'VICTORY!':'SIEGE FAILED';
+  $('res-title').style.background=won?'linear-gradient(180deg,#ffe6a7,#ff9442)':'linear-gradient(180deg,#ff9b8a,#e63946)';
+  $('res-title').style.webkitBackgroundClip='text';
+  $('res-stars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  $('res-sub').textContent=`Destruction: ${pct}% ${palaceDead?'· Royal Palace Fallen!':''}`;
+  $('res-gold').textContent='+'+reward;
+  $('res-pts').textContent='+'+pts;
+  $('btn-next-battle').style.display=won&&selStage<STAGES.length?'inline-block':'none';
+  $('ov-over').classList.add('on');
+}
+
+/* ---------- UI Builders ---------- */
+function buildDeck(){
+  const row=$('cards-row');row.innerHTML='';
+  UNITS.forEach(u=>{
+    const st=statFor(u);
+    const d=document.createElement('div');
+    d.className='tcard'+(selectedUnit===u.id?' sel':'')+(elixir<u.cost?' dim':'');
+    d.innerHTML=`<span class="lvl">Lv${st.lv}</span><div class="ico">${u.ico}</div><div class="nm">${u.name}</div><div class="cost">⚡${u.cost}</div>`;
+    d.onclick=()=>{initAudio();selectedUnit=u.id;updDeckUI()};
+    row.appendChild(d);
+  });
+}
+function updDeckUI(){
+  $('el-num').textContent=Math.floor(elixir);
+  $('el-fill').style.width=(elixir*10)+'%';
+  const cards=$('cards-row').children;
+  UNITS.forEach((u,i)=>{
+    if(!cards[i])return;
+    cards[i].className='tcard'+(selectedUnit===u.id?' sel':'')+(elixir<u.cost?' dim':'');
+  });
+}
+function updBattleHud(pct,palaceDead){
+  $('hud-pct').textContent=pct+'%';
+  $('hud-gold').textContent=battleGold;
+  $('hud-time').textContent=Math.max(0,Math.ceil(timer))+'s';
+  $('prog-fill').style.width=pct+'%';
+  $('st1').classList.toggle('on',pct>=50||palaceDead);
+  $('st2').classList.toggle('on',palaceDead&&pct>=65);
+  $('st3').classList.toggle('on',pct>=100);
+  updDeckUI();
+}
+
+function renderMenu(){
+  $('m-gold').textContent=save.gold;
+  const totStars=Object.values(save.stageStars).reduce((a,b)=>a+b,0);
+  $('m-stars').textContent=totStars+'/'+(STAGES.length*3);
+  $('m-score').textContent=save.highScore;
+
+  const st=STAGES[selStage-1];
+  const earned=save.stageStars[selStage]||0;
+  $('st-title').textContent=st.name;
+  $('st-desc').textContent=`Loot Reward: 🪙 ${st.reward} · Best: ${'⭐'.repeat(earned)+'☆'.repeat(3-earned)}`;
+  $('prev-stage').disabled=selStage<=1;
+  $('next-stage').disabled=selStage>=save.unlockedStage;
+
+  const grid=$('upg-grid');grid.innerHTML='';
+  UNITS.forEach(u=>{
+    const stInfo=statFor(u);
+    const card=document.createElement('div');
+    card.className='ucard';
+    card.innerHTML=`<div class="uico">${u.ico}</div><b>${u.name} (Lv.${stInfo.lv})</b><small>${u.desc}</small>`;
+    const btn=document.createElement('button');
+    btn.className='ubtn';
+    btn.textContent=`UPGRADE · 🪙 ${stInfo.upCost}`;
+    btn.disabled=save.gold<stInfo.upCost;
+    btn.onclick=()=>{
+      initAudio();
+      if(save.gold<stInfo.upCost)return;
+      save.gold-=stInfo.upCost;
+      save.levels[u.id]=stInfo.lv+1;
+      persist();sfx.win();renderMenu();
+    };
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+}
+
+function startBattle(){
+  initAudio();
+  buildFortress(selStage);
+  elixir=6;timer=90;battleGold=0;state='play';paused=false;
+  $('hud-stage').textContent='Stage '+selStage;
+  $('ov-menu').classList.remove('on');
+  $('ov-over').classList.remove('on');
+  $('ov-pause').classList.remove('on');
+  document.body.classList.add('playing');
+  buildDeck();
+  updBattleHud(0,false);
+}
+
+$('prev-stage').onclick=()=>{if(selStage>1){selStage--;buildFortress(selStage);renderMenu()}};
+$('next-stage').onclick=()=>{if(selStage<save.unlockedStage){selStage++;buildFortress(selStage);renderMenu()}};
+$('btn-attack').onclick=startBattle;
+$('btn-next-battle').onclick=()=>{if(selStage<save.unlockedStage)selStage++;startBattle()};
+$('btn-home').onclick=()=>{$('ov-over').classList.remove('on');$('ov-menu').classList.add('on');state='menu';renderMenu()};
+$('btn-pause').onclick=()=>{if(state==='play'){paused=true;$('ov-pause').classList.add('on')}};
+$('btn-resume').onclick=()=>{paused=false;$('ov-pause').classList.remove('on')};
+$('btn-surrender').onclick=()=>{paused=false;$('ov-pause').classList.remove('on');finishBattle(destPercent(),false)};
+
+selStage=save.unlockedStage;
+buildFortress(selStage);
+renderMenu();
+
+let last=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(now-last)/1000);
+  last=now;
+  if(state==='menu'){
+    camera.position.x=Math.sin(now*0.0004)*14;
+    camera.position.z=33;
+    camera.lookAt(0,1,-3);
+  }
+  update(dt);
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
