@@ -20,6 +20,12 @@ const SITE_CONFIG = {
             status: "live"
         },
         {
+            title: "🪁 Galle Face Kite Clash",
+            description: "Battle rival kites in the skies above Galle Face Green! Cut strings, earn coins, and unlock iconic Sri Lankan kites.",
+            link: "games/kite-clash.html",
+            status: "live"
+        },
+        {
             title: "🚀 Next Creation",
             description: "Another 3D browser game is currently in development at NexusBKV Labs. Stay tuned for the launch!",
             link: "#",
