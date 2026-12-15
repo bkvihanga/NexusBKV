@@ -32,6 +32,12 @@ const SITE_CONFIG = {
             status: "live"
         },
         {
+            title: "⚔️ Shadow Realm: Stickman Conquest",
+            description: "Lead 6 stickman warrior classes across 100 levels and 5 realms to defeat the Shadow Citadel!",
+            link: "games/shadow-conquest.html",
+            status: "live"
+        },
+        {
             title: "🚀 Next Creation",
             description: "Another 3D browser game is currently in development at NexusBKV Labs. Stay tuned for the launch!",
             link: "#",
