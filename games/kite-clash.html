@@ -72,17 +72,17 @@ body.touch.playing .tb{display:block}
 <div class="wallet"><div>🪙 COINS<b id="coins">0</b></div><div>🏆 ALL-TIME HIGH<b id="hsH">0</b></div></div>
 <div class="logo">GALLE FACE<br>KITE CLASH</div><div class="sub">SARUNGAL ARENA · KITE GARAGE</div>
 <div id="cards"></div>
-<button class="btn" id="play">▶ PLAY</button><a class="btn alt" href="index.html">Back to NexusBKV</a>
+<button class="btn" id="play">▶ PLAY</button><a class="btn alt" href="../index.html">Back to NexusBKV</a>
 <div class="ctl">Earn coins by cutting rivals and grabbing golden orbs, then buy and equip kites above.<br>Mouse steers · Hold click / Space to reel-in boost (tightens your string) · A/D or arrows also steer<br>Touch: drag to steer · hold BOOST</div>
 <div class="cr">Created by Vihanga Ashinsa · NexusBKV Arcade</div></div></div>
 
-<div id="pause" class="ov"><div class="card"><div class="logo">PAUSED</div><br><button class="btn" id="resume">Resume</button><button class="btn alt" id="homeP">🏠 HOME</button><a class="btn alt" href="index.html">Back to NexusBKV</a></div></div>
+<div id="pause" class="ov"><div class="card"><div class="logo">PAUSED</div><br><button class="btn" id="resume">Resume</button><button class="btn alt" id="homeP">🏠 HOME</button><a class="btn alt" href="../index.html">Back to NexusBKV</a></div></div>
 
 <div id="over" class="ov"><div class="card">
 <div class="logo">STRING SNAPPED</div><div id="why"></div><div id="nh"></div>
 <div class="stats"><div>SCORE<b id="fs">0</b></div><div>ALL-TIME HIGH<b id="fh">0</b></div><div>RIVALS CUT<b id="fk">0</b></div><div>COINS EARNED<b id="fc">0</b></div></div>
 <div id="lb"></div><div id="unl" style="color:#8fe9de;font-size:13px"></div>
-<button class="btn" id="again">↻ Fly again</button><button class="btn alt" id="homeO">🏠 HOME</button><a class="btn alt" href="index.html">Back to NexusBKV</a>
+<button class="btn" id="again">↻ Fly again</button><button class="btn alt" id="homeO">🏠 HOME</button><a class="btn alt" href="../index.html">Back to NexusBKV</a>
 <div class="cr">Created by Vihanga Ashinsa · NexusBKV Arcade</div></div></div>
 
 <script>
@@ -116,7 +116,7 @@ if(!save.ownedKites.includes(save.equippedKite))save.equippedKite='wawula';
 delete save.unlocked;delete save.sel;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 const kiteDef=id=>KITES.find(k=>k.id===id)||KITES[0];
-function syncCloud(){try{const f=window.nexusCloudSyncScore||(window.parent&&window.parent.nexusCloudSyncScore);if(typeof f==='function')f('kite_clash',save.highScore)}catch(e){}}
+function syncCloud(){try{const f=window.syncGameScore||(window.parent&&window.parent.syncGameScore);if(typeof f==='function')f('kite_clash',save.highScore)}catch(e){}}
 addEventListener('nexus:auth-ready',e=>{try{const c=Number(e.detail?.scores?.kite_clash)||0;const before=save.highScore;save.highScore=Math.max(save.highScore,c);persist();buildCards();if(before>c)syncCloud()}catch(err){}});
 addEventListener('beforeunload',persist);
 
