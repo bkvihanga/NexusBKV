@@ -138,10 +138,32 @@
             border-top: 1px solid rgba(255, 255, 255, 0.08); color: #64748b; font-size: 0.9rem;
         }
 
-        @media (max-width: 768px) {
+       @media (max-width: 768px) {
+            nav {
+                flex-wrap: wrap;
+                padding: 10px 4%;
+                gap: 8px;
+            }
+            .brand img { width: 34px; height: 34px; }
+            .brand span { font-size: 1.15rem; }
+            .nav-links {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px 14px;
+                width: 100%;
+                padding-top: 6px;
+                border-top: 1px solid rgba(0, 242, 254, 0.12);
+            }
+            .nav-links a { font-size: 0.82rem; }
+            .login-nav-btn {
+                padding: 5px 12px;
+                font-size: 0.8rem;
+                max-width: 135px;
+            }
+            section { padding: 135px 6% 50px; }
             .hero .brand-hero { font-size: 3.1rem; }
             .hero .sub-name { font-size: 1.35rem; }
-            .nav-links { display: none; }
         }
     </style>
 </head>
