@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0820;font-family:"T
 .pill{background:#000a;border:3px solid #000;border-radius:20px;padding:.15em .8em;font-size:clamp(14px,3.6vmin,26px)}
 #top{position:fixed;top:8px;right:8px;gap:8px;align-items:center;z-index:5;display:flex}
 .lc,.rc{position:absolute;top:64px;display:flex;flex-direction:column;gap:10px}.lc{left:12px}.rc{right:12px}
-.bot{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.bot{position:absolute;left:14px;right:14px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 #play{font-size:clamp(20px,6vmin,44px);animation:pu 1.4s infinite}
 @keyframes pu{50%{filter:drop-shadow(0 0 14px #7dff6a);transform:scale(1.05)}}
 #ttl{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:clamp(22px,7vmin,60px);color:#bfe9ff;line-height:1}
@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0820;font-family:"T
 .lv{position:absolute;transform:translate(-50%,-50%);min-width:54px;text-align:center;padding:6px 8px;border:3px solid #000;border-radius:6px 6px 14px 14px;font-size:15px;cursor:pointer;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000}
 .lv.k{background:#777;filter:grayscale(1);cursor:default}.lv.o{background:linear-gradient(#4aa8ff,#1b5fd0);box-shadow:0 0 14px #4aa8ff}
 .lv.d{background:linear-gradient(#ffe066,#d9a000);box-shadow:0 0 10px #ffd23a}.lv.bs{border-color:#f33;font-size:17px}.lv.s{outline:4px solid #fff}
-#bb{position:fixed;right:14px;bottom:14px}#bm{position:fixed;left:14px;top:8px}
+#bb{position:fixed;right:14px;bottom:56px}#bm{position:fixed;left:14px;top:8px}
 .card{background:linear-gradient(#2a2358,#17133a);border:4px solid #000;border-radius:16px;padding:16px;max-width:min(92vw,520px);max-height:90vh;overflow:auto;text-align:center;touch-action:pan-y}
 .card h2{margin:0 0 8px;font-size:clamp(20px,5vmin,34px);color:#ffd23a}.card p{margin:6px 0}.card .b{margin:4px}
 #mod{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}#mod.on{display:flex}
@@ -45,15 +45,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0820;font-family:"T
 #bat .hd{position:absolute;top:8px;left:10px;display:flex;gap:8px;align-items:center}
 #lvl{background:#1b5fd0;border:3px solid #000;padding:.1em .8em;font-size:clamp(14px,4vmin,28px);transform:skewX(-8deg)}
 #hr{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-#sps{position:absolute;right:8px;top:84px;display:flex;flex-direction:column;gap:6px}
+#sps{position:absolute;right:8px;top:110px;display:flex;flex-direction:column;gap:6px}
 .sp{position:relative;width:clamp(40px,10vmin,64px);height:clamp(40px,10vmin,64px);border-radius:50%;border:3px solid #000;font-size:clamp(18px,5vmin,30px);background:radial-gradient(#fff6,#59f);cursor:pointer;padding:0;overflow:hidden}
 .ov{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#000c var(--p,0%),#0000 0)}
 #deck{position:absolute;left:8px;bottom:8px;display:flex;gap:5px}
 .dc{position:relative;width:clamp(48px,11vmin,80px);background:#333;border:3px solid #000;text-align:center;cursor:pointer;font-size:clamp(11px,2.8vmin,18px);overflow:hidden}
 .dc canvas{width:100%;display:block;background:linear-gradient(#cfd4da,#8a929c)}.dc div.c{background:#1b5fd0;padding:1px}.dc.n{filter:grayscale(.8) brightness(.7)}
-#stn{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+#stn{position:absolute;right:8px;bottom:56px;display:flex;gap:6px}
 .st{width:clamp(48px,12vmin,76px);height:clamp(48px,12vmin,76px);border-radius:50%;font-size:clamp(22px,6vmin,36px);padding:0;border:3px solid #000;background:#345;cursor:pointer}.st.a{background:#2a7be0;box-shadow:0 0 14px #6cf}
-@media(orientation:portrait){#stn{bottom:calc(11vmin + 70px)}}
+@media(orientation:portrait){#stn{bottom:calc(11vmin + 86px)}}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="top" class="t"><span class="pill" id="gm"></span><span class="pill" id="gd"></span><button class="b bl" onclick="setUI()">⚙️</button></div>
