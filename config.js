@@ -38,6 +38,18 @@ const SITE_CONFIG = {
             status: "live"
         },
         {
+            title: "🏙️ Neon Stack & Slice",
+            description: "Build the tallest glowing neon skyscraper with precision drops, combo streaks, and synthwave beats!",
+            link: "games/neon-stack.html",
+            status: "live"
+        },
+        {
+            title: "🕊️ Cyber Bird",
+            description: "Soar through a neon Colombo midnight skyline, dodging laser pillars with Sri Lankan synth karaoke beats!",
+            link: "games/cyber-bird.html",
+            status: "live"
+        },
+        {
             title: "🚀 Next Creation",
             description: "Another 3D browser game is currently in development at NexusBKV Labs. Stay tuned for the launch!",
             link: "#",
