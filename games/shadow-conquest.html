@@ -73,7 +73,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0820;font-family:"T
 <div id="mod"></div>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.floor(n);
-let W,H,S=1,DPR=1;function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;S=H/460}addEventListener('resize',rs);rs();
+let W,H,S=1,DPR=1;function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;S=Math.min(H/460,W/740)}addEventListener('resize',rs);rs();
 /* ---- save ---- */
 const K='shadowConquestV1';let D={gold:300,gems:20,ul:1,u:[1,1,0,0,0,0],b:[0,0,0],hs:0,eb:0,st:{},daily:'',spin:0,gift:0,snd:1,mus:1};
 try{Object.assign(D,JSON.parse(localStorage[K]||'{}'))}catch(e){}
