@@ -52,7 +52,7 @@ const SITE_CONFIG = {
         {
             title: "🏙️ Metro City 3D",
             description: "Explore a stylized 3D open-world city! Drive cars & tuk-tuks, visit the Hospital, Night Club & Gun Shop, eat street food, dodge police chases, and complete missions.",
-            link: "games/metro-city-3d/index.html",
+            link: "games/lanka-city-3d/index.html",
             status: "live"
         },
         {
