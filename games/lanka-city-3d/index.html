@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>METRO CITY 3D — Created by Vihanga Ashinsa</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Interior Fade Curtain -->
+  <div id="fade-curtain" class="fade-curtain"></div>
+
+  <!-- Title / Start Screen Overlay -->
+  <div id="title-screen" class="title-screen">
+    <div class="title-vignette"></div>
+    <div class="title-content">
+      <div class="title-kicker">OPEN-WORLD ACTION &bull; LIVING CITY EDITION</div>
+      <h1 class="title-logo">METRO CITY <span>3D</span></h1>
+      <div class="title-divider"></div>
+      <p class="title-credit">Created by <strong>Vihanga Ashinsa</strong> &bull; NexusBKV</p>
+      <button id="btn-play" class="btn-play" type="button">PLAY</button>
+      <div class="title-features">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Weapons</span>
+        <span><kbd>F</kbd> / Click Attack</span>
+        <span><kbd>E</kbd> Enter Buildings</span>
+        <span>Audio &amp; Touch Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- WASTED / BUSTED Cinematic Overlay -->
+  <div id="status-overlay" class="status-overlay hidden">
+    <div class="status-card">
+      <h2 id="status-title" class="status-title">WASTED</h2>
+      <p id="status-sub" class="status-sub">Recovering at Metro Hospital...</p>
+    </div>
+  </div>
+
+  <!-- Fallback banner if Three.js CDN fails to load -->
+  <div id="error-banner" class="hidden" role="alert">
+    <div class="error-card">
+      <h2>Could not load 3D Engine</h2>
+      <p>Metro City 3D requires Three.js from the CDN. Please check your internet connection and reload this page.</p>
+      <button id="btn-reload" type="button">Reload</button>
+    </div>
+  </div>
+
+  <!-- Gameplay HUD Overlay -->
+  <div id="hud" class="hidden">
+    <!-- Aim Crosshair (visible when Pistol/SMG equipped) -->
+    <div id="crosshair" class="crosshair hidden">
+      <span class="ch-h"></span>
+      <span class="ch-v"></span>
+      <span class="ch-dot"></span>
+    </div>
+
+    <!-- Top-Left: Player Status -->
+    <div class="hud-top-left">
+      <div class="brand-row">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <span class="brand-title">METRO CITY 3D</span>
+        </div>
+        <div class="hud-icon-btns">
+          <button id="btn-touch" class="icon-btn" type="button" title="Toggle Touch Controls" aria-label="Toggle Touch Controls">📱</button>
+          <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-help" class="icon-btn" type="button" title="Controls & Help (H)" aria-label="Controls and Help">?</button>
+        </div>
+      </div>
+
+      <div class="hud-card stats-card">
+        <div class="stat-row">
+          <span class="stat-label">HP</span>
+          <div class="bar-track">
+            <div id="health-bar" class="bar-fill bar-health" style="width: 100%;"></div>
+          </div>
+          <span id="health-text" class="stat-value">100</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">ENERGY</span>
+          <div class="bar-track">
+            <div id="stamina-bar" class="bar-fill bar-stamina" style="width: 100%;"></div>
+          </div>
+          <span id="stamina-text" class="stat-value">100</span>
+        </div>
+        <div class="money-row">
+          <span class="money-label">CASH</span>
+          <div class="money-value-wrap">
+            <span id="money-text" class="money-text">$100</span>
+            <span id="money-delta" class="money-delta hidden"></span>
+          </div>
+        </div>
+        <!-- Wanted Stars (1-3) -->
+        <div id="wanted-stars" class="wanted-stars hidden" aria-label="Wanted level">
+          <span class="wanted-label">WANTED</span>
+          <span id="star-1" class="w-star">★</span>
+          <span id="star-2" class="w-star">★</span>
+          <span id="star-3" class="w-star">★</span>
+        </div>
+        <div id="boost-pill" class="boost-pill hidden">⚡ SPRINT BOOST <span id="boost-time">20s</span></div>
+      </div>
+    </div>
+
+    <!-- Top-Center: Mission Status Banner -->
+    <div id="mission-banner" class="hud-card mission-banner hidden">
+      <div class="mission-title-row">
+        <span class="mission-dot"></span>
+        <span id="mission-title" class="mission-title">MISSION</span>
+        <span id="mission-timer" class="mission-timer hidden">01:15</span>
+      </div>
+      <div id="mission-desc" class="mission-desc">Objective text</div>
+      <div id="thief-hp-wrap" class="thief-hp-wrap hidden">
+        <div class="thief-hp-track">
+          <div id="thief-hp-bar" class="thief-hp-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Right: Toast Notifications -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- Bottom-Left: Dynamic Panning 2D Minimap -->
+    <div id="minimap-wrap" class="hud-card minimap-card">
+      <div class="minimap-top-bar">
+        <span id="district-name" class="district-name">RESIDENTIAL</span>
+      </div>
+      <div class="minimap-canvas-box">
+        <canvas id="minimap" width="184" height="184"></canvas>
+        <span class="minimap-north">N</span>
+      </div>
+      <div class="minimap-legend">
+        <span><i class="leg-dot leg-home"></i>H</span>
+        <span><i class="leg-dot leg-hosp"></i>+</span>
+        <span><i class="leg-dot leg-pd"></i>PD</span>
+        <span><i class="leg-dot leg-club"></i>♪</span>
+        <span><i class="leg-dot leg-gun"></i>Gun</span>
+        <span><i class="leg-dot leg-mart"></i>Shop</span>
+      </div>
+    </div>
+
+    <!-- Bottom-Center: Interactive Action Prompt & Pointer-Lock Hint -->
+    <div class="hud-bottom-center">
+      <div id="sub-prompt" class="sub-prompt hidden">Press <kbd>F</kbd> or Click to Attack!</div>
+      <button id="action-prompt" class="action-prompt hidden" type="button">
+        <kbd id="action-key">E</kbd>
+        <span id="action-label">Interact</span>
+      </button>
+      <div id="lock-hint" class="lock-hint hidden">Click game to enable Mouse Look &bull; <kbd>Esc</kbd> to unlock</div>
+    </div>
+
+    <!-- Weapon Hotbar (Bottom-Right above watermark/speedo) -->
+    <div id="weapon-hotbar" class="hud-card weapon-hotbar">
+      <button class="w-slot active" data-weapon="fists" type="button">
+        <kbd>1</kbd>
+        <span class="w-name">FISTS</span>
+        <span class="w-ammo">MELEE</span>
+      </button>
+      <button class="w-slot locked" data-weapon="pistol" type="button">
+        <kbd>2</kbd>
+        <span class="w-name">PISTOL</span>
+        <span id="ammo-pistol" class="w-ammo">LOCKED</span>
+      </button>
+      <button class="w-slot locked" data-weapon="smg" type="button">
+        <kbd>3</kbd>
+        <span class="w-name">SMG</span>
+        <span id="ammo-smg" class="w-ammo">LOCKED</span>
+      </button>
+    </div>
+    <div id="reload-indicator" class="reload-indicator hidden">RELOADING...</div>
+
+    <!-- Bottom-Right: Vehicle Speedometer -->
+    <div id="speedo-wrap" class="hud-card speedo-card hidden">
+      <div id="speedo-vehicle" class="speedo-vehicle">Metro Sedan</div>
+      <div class="speedo-main">
+        <span id="speedo-value" class="speedo-value">0</span>
+        <span class="speedo-unit">KM/H</span>
+      </div>
+      <div class="speedo-hint"><kbd>E</kbd> Exit &bull; <kbd>Space</kbd> Brake &bull; <kbd>G</kbd> Horn</div>
+    </div>
+
+    <!-- Subtle Controls Hint Pill (desktop on-foot) -->
+    <div id="controls-pill" class="controls-pill">
+      <kbd>WASD</kbd> Move &bull; <kbd>1-3</kbd> Weapons &bull; <kbd>R</kbd> Reload &bull; <kbd>F</kbd> Attack &bull; <kbd>E</kbd> Enter/Use &bull; <kbd>H</kbd> Help
+    </div>
+
+    <!-- Mobile Touch Controls Overlay -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div id="touch-joystick" class="touch-joystick" aria-label="Movement joystick">
+        <div class="joystick-ring"></div>
+        <div id="touch-stick-knob" class="joystick-knob"></div>
+      </div>
+
+      <div id="touch-onfoot" class="touch-buttons touch-onfoot-grid">
+        <button id="tbtn-weapon" class="tbtn tbtn-purple tbtn-sm" type="button">GUN</button>
+        <button id="tbtn-reload" class="tbtn tbtn-slate tbtn-sm" type="button">RLD</button>
+        <button id="tbtn-run" class="tbtn tbtn-amber" type="button">RUN</button>
+        <button id="tbtn-jump" class="tbtn tbtn-sky" type="button">JUMP</button>
+        <button id="tbtn-interact" class="tbtn tbtn-emerald" type="button">USE</button>
+        <button id="tbtn-punch" class="tbtn tbtn-crimson tbtn-lg" type="button">HIT</button>
+      </div>
+
+      <div id="touch-driving" class="touch-buttons hidden">
+        <button id="tbtn-horn" class="tbtn tbtn-amber" type="button">HORN</button>
+        <button id="tbtn-exit" class="tbtn tbtn-emerald" type="button">EXIT</button>
+        <button id="tbtn-brake" class="tbtn tbtn-crimson" type="button">BRAKE</button>
+        <button id="tbtn-gas" class="tbtn tbtn-sky tbtn-lg" type="button">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Gameplay Watermark -->
+  <div id="watermark" class="watermark hidden">Created by Vihanga Ashinsa</div>
+
+  <!-- Colombo Street Kitchen Floating Food Menu -->
+  <div id="food-menu" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="food-menu-title">
+    <div class="hud-card food-card">
+      <div class="modal-header">
+        <div>
+          <div class="food-kicker">NIGHT MARKET STALL</div>
+          <h2 id="food-menu-title">Colombo Street Kitchen</h2>
+        </div>
+        <button id="btn-close-food" class="icon-btn" type="button" aria-label="Close Menu">✕</button>
+      </div>
+      <p class="food-sub">Fresh off the wok — pick a meal to restore your strength:</p>
+      <div class="food-list">
+        <button class="food-item" data-food="pork_bun" type="button">
+          <div class="food-item-main">
+            <span class="food-item-name"><kbd>1</kbd> Pork Curry Bun / Roast Pork</span>
+            <span class="food-item-stats">+50 HP &bull; +30 Energy</span>
+          </div>
+          <span class="food-price">$25</span>
+        </button>
+        <button class="food-item" data-food="chicken_soup" type="button">
+          <div class="food-item-main">
+            <span class="food-item-name"><kbd>2</kbd> Hot Chicken Soup</span>
+            <span class="food-item-stats">+30 HP &bull; +60 Energy</span>
+          </div>
+          <span class="food-price">$15</span>
+        </button>
+        <button class="food-item food-item-special" data-food="kottu" type="button">
+          <div class="food-item-main">
+            <span class="food-item-name"><kbd>3</kbd> Kottu / Fried Rice</span>
+            <span class="food-item-stats">Full HP &amp; Energy &bull; 20s Sprint Boost</span>
+          </div>
+          <span class="food-price">$35</span>
+        </button>
+      </div>
+      <div class="food-footer">
+        <span class="food-cash-note">Cash on hand: <strong id="food-cash-text">$100</strong></span>
+        <span class="food-esc-note"><kbd>Esc</kbd> to leave stall</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ironclad Armory / Gun Shop Menu -->
+  <div id="gun-menu" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gun-menu-title">
+    <div class="hud-card food-card gun-card">
+      <div class="modal-header">
+        <div>
+          <div class="food-kicker" style="color:#f87171;">IRONCLAD ARMORY</div>
+          <h2 id="gun-menu-title">Weapons &amp; Ammo</h2>
+        </div>
+        <button id="btn-close-gun" class="icon-btn" type="button" aria-label="Close Armory">✕</button>
+      </div>
+      <p class="food-sub">Press <kbd>2</kbd> or <kbd>3</kbd> to equip, Left Click to fire, <kbd>R</kbd> to reload.</p>
+      <div class="food-list">
+        <button id="gun-btn-pistol" class="food-item" data-gun="pistol" type="button">
+          <div class="food-item-main">
+            <span class="food-item-name"><kbd>1</kbd> 9mm Pistol</span>
+            <span id="gun-sub-pistol" class="food-item-stats">High accuracy &bull; 12-rd mag + 24 reserve</span>
+          </div>
+          <span id="gun-price-pistol" class="food-price">$150</span>
+        </button>
+        <button id="gun-btn-smg" class="food-item food-item-special" data-gun="smg" type="button">
+          <div class="food-item-main">
+            <span class="food-item-name"><kbd>2</kbd> Compact SMG</span>
+            <span id="gun-sub-smg" class="food-item-stats">Rapid-fire auto &bull; 30-rd mag + 60 reserve</span>
+          </div>
+          <span id="gun-price-smg" class="food-price">$350</span>
+        </button>
+      </div>
+      <div class="food-footer">
+        <span class="food-cash-note">Cash on hand: <strong id="gun-cash-text">$100</strong></span>
+        <span class="food-esc-note"><kbd>Esc</kbd> to close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini-Mart & Clothing Shop Menu -->
+  <div id="mart-menu" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mart-menu-title">
+    <div class="hud-card food-card mart-card">
+      <div class="modal-header">
+        <div>
+          <div class="food-kicker" style="color:#22d3ee;">STYLE &amp; GO</div>
+          <h2 id="mart-menu-title">Mini-Mart &amp; Jackets</h2>
+        </div>
+        <button id="btn-close-mart" class="icon-btn" type="button" aria-label="Close Shop">✕</button>
+      </div>
+      <div class="mart-section-title">QUICK SNACKS</div>
+      <div class="food-list" style="margin-bottom: 12px;">
+        <button class="food-item" data-snack="water" type="button">
+          <div class="food-item-main">
+            <span class="food-item-name">Bottled Water</span>
+            <span class="food-item-stats">+20 Energy</span>
+          </div>
+          <span class="food-price">$8</span>
+        </button>
+        <button class="food-item" data-snack="chips" type="button">
+          <div class="food-item-main">
+            <span class="food-item-name">Spicy Chips</span>
+            <span class="food-item-stats">+20 HP &bull; +15 Energy</span>
+          </div>
+          <span class="food-price">$12</span>
+        </button>
+      </div>
+      <div class="mart-section-title">JACKET OUTFITS (FREE)</div>
+      <div class="outfit-grid">
+        <button class="outfit-btn" data-color="0x0f172a" type="button"><i style="background:#0f172a;"></i>Midnight</button>
+        <button class="outfit-btn" data-color="0x991b1b" type="button"><i style="background:#991b1b;"></i>Crimson</button>
+        <button class="outfit-btn" data-color="0x0e7490" type="button"><i style="background:#0e7490;"></i>Cyber Cyan</button>
+        <button class="outfit-btn" data-color="0x065f46" type="button"><i style="background:#065f46;"></i>Emerald</button>
+        <button class="outfit-btn" data-color="0xb45309" type="button"><i style="background:#b45309;"></i>Gold</button>
+        <button class="outfit-btn" data-color="0xe2e8f0" type="button"><i style="background:#e2e8f0;"></i>Ghost</button>
+      </div>
+      <div class="food-footer">
+        <span class="food-cash-note">Cash on hand: <strong id="mart-cash-text">$100</strong></span>
+        <span class="food-esc-note"><kbd>Esc</kbd> to leave</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Controls Modal -->
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="hud-card modal-card">
+      <div class="modal-header">
+        <h2 id="help-title">Metro City 3D Controls</h2>
+        <button id="btn-close-help" class="icon-btn" type="button" aria-label="Close Help">✕</button>
+      </div>
+      <div class="help-grid">
+        <div class="help-section">
+          <h3>Combat &amp; Controls</h3>
+          <ul>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move &bull; <kbd>Shift</kbd> Run</li>
+            <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Fists / Pistol / SMG</li>
+            <li><kbd>F</kbd> / Click Combo or Shoot</li>
+            <li><kbd>R</kbd> Reload weapon</li>
+            <li><kbd>Mouse</kbd> Look &bull; <kbd>Scroll</kbd> Zoom</li>
+            <li><kbd>E</kbd> Enter buildings / Use / Vehicles</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h3>Driving &amp; Police</h3>
+          <ul>
+            <li><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd> Throttle / Reverse</li>
+            <li><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Steer &bull; <kbd>Space</kbd> Drift</li>
+            <li><kbd>G</kbd> Horn &bull; <kbd>E</kbd> Exit Vehicle</li>
+            <li>Crimes raise <strong>1–3 Wanted Stars</strong></li>
+            <li>Escape sight or hide at <strong>Home</strong> to clear</li>
+            <li><kbd>📱</kbd> Toggle Mobile Touch Controls</li>
+          </ul>
+        </div>
+      </div>
+      <div class="help-locations">
+        <p><i class="leg-dot leg-home"></i> <strong>Home</strong> (SW) &bull; <i class="leg-dot leg-hosp"></i> <strong>Hospital (+)</strong> (W) &bull; <i class="leg-dot leg-pd"></i> <strong>Police (PD)</strong> (S)</p>
+        <p><i class="leg-dot leg-club"></i> <strong>Dragon Club (♪)</strong> (Downtown) &bull; <i class="leg-dot leg-gun"></i> <strong>Armory</strong> (W) &bull; <i class="leg-dot leg-mart"></i> <strong>Mini-Mart &amp; Style</strong> (N)</p>
+        <p><i class="leg-dot leg-kade"></i> <strong>Colombo Street Kitchen</strong> (Night Market) &bull; <i class="leg-dot leg-mission"></i> <strong>Missions</strong> (Clock Plaza)</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-reset-save" class="btn-danger" type="button">Reset Save</button>
+        <button id="btn-resume" class="btn-primary" type="button">Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r147 UMD & Modular Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="world.js"></script>
+  <script src="player.js"></script>
+  <script src="vehicles.js"></script>
+  <script src="npc.js"></script>
+  <script src="ui.js"></script>
+  <script src="missions.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
