@@ -50,6 +50,12 @@ const SITE_CONFIG = {
             status: "live"
         },
         {
+            title: "🏙️ Metro City 3D",
+            description: "Explore a stylized 3D open-world city! Drive cars & tuk-tuks, visit the Hospital, Night Club & Gun Shop, eat street food, dodge police chases, and complete missions.",
+            link: "games/metro-city-3d/index.html",
+            status: "live"
+        },
+        {
             title: "🚀 Next Creation",
             description: "Another 3D browser game is currently in development at NexusBKV Labs. Stay tuned for the launch!",
             link: "#",
